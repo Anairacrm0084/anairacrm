@@ -9,18 +9,21 @@
 - Camp inventory rows exist for the requested dates; the unit has 1 total unit.
 - The recent test attempt `ANC-EB70AC4FF0` was inserted successfully for 2026-11-27 to 2026-11-29, amount INR 4,000. It was initially `payment_pending`; a later read showed it `cancelled` / transaction `rejected` and its hold `released`. It is not a confirmed booking and no active hold remains from that attempt.
 
-## Root cause found
-- Public booking start correctly creates camping reservations in `camp_reservations`.
-- The generic payment API incorrectly looked up every booking in `booking_reservations` and called `anaira_submit_hotel_payment`, which only updates `hms_reservations`.
-- Thus camp reservation creation could succeed, but the subsequent camp payment/finalization step could not find or update the camp reservation.
-- The existing database function `anaira_finalize_public_camp_booking` already implements the camp-specific finalization lifecycle, including consuming the inventory hold and moving the camp reservation to confirmed. It was not wired into the public payment API.
+## Booking approval lifecycle found
+- Public booking start creates camping reservations in `camp_reservations` and a temporary hold in `camp_inventory_holds`.
+- Guest payment submission verifies the OTP destination, stores payment method/reference/proof, and returns `pending_approval`.
+- Guest submission does not approve the booking or consume inventory.
+- Property admin approval through `anaira_admin_manage_camp_reservation` consumes the hold, moves held inventory into sold inventory, and creates the linked HMS reservation and folio.
+- Rejection releases the hold. Expired holds are released by `anaira_release_expired_camp_holds`; property admins can revalidate pending/expired bookings before approving.
+- `anaira_finalize_public_camp_booking` remains a separate direct-finalization RPC and is not the active admin-approval route in this checkout.
 - Vercel Production deployment was `READY`, with `crm.anairapos.in` listed as an alias. No Vercel runtime error clusters were returned in the inspected window. The browser-native error itself could not be reproduced from this network environment.
 
 ## Implemented
-- Added a camp-specific branch to `/api/public/booking/payment`.
-- The API looks up the reservation in `camp_reservations` using exact booking code + property ID, validates the guest's previously verified OTP challenge and matching phone/email, then calls the existing `anaira_finalize_public_camp_booking` RPC.
-- `Pay at Property` is mapped to `pay_at_camp` for camping; bank transfer / QR continue to require an uploaded proof.
-- For the default `Pay at Property` choice, clicking the guest's first `Confirm Booking` button now creates and immediately finalizes the camp reservation, then displays the confirmation screen.
+- The camp-specific branch in `/api/public/booking/payment` loads the reservation from `camp_reservations` using its booking code and property.
+- The API validates the guest's previously verified OTP challenge and matching phone/email.
+- `Pay at Property` is mapped to `pay_at_camp`; bank transfer / QR require an uploaded proof.
+- Payment details are stored while the reservation remains `payment_pending`; the guest sees that the property must approve the request.
+- Admin approval, rejection, inventory revalidation, HMS linking, and payment collection are handled by the camping admin RPCs.
 - Confirmation screen now shows booking reference, reservation UUID, accommodation, dates, total and payment status.
 - Added guest-authorized PDF endpoint `/api/public/booking/confirmation/pdf`; it validates booking code, property, guest contact and OTP verification before returning the confirmation PDF.
 - Added one safe retry for transient start API failures using the same idempotency key, so a committed booking can be recovered without creating a duplicate.

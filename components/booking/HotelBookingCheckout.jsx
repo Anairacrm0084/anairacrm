@@ -134,11 +134,15 @@ function HotelBookingCheckout({ routeBase = '/property' }){
  useEffect(()=>{if(!hotel?.id)return;fetch('/api/public/booking/ab',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({hotel_id:hotel.id,experiment_key:'checkout_premium_v1',session_id:sessionId})}).catch(()=>{});},[hotel?.id,sessionId]);
  useEffect(()=>{let alive=true;setQuote(null);setQuoteError('');(async()=>{if(!hotel||!room||!rate||!form.checkIn||!form.checkOut)return;
   if(bookingMode==='canonical_stay'){
-    const nights=Math.max(0,Math.ceil((new Date(form.checkOut+'T00:00:00')-new Date(form.checkIn+'T00:00:00'))/86400000));
-    const guests=Math.max(1,Number(form.adults)||1)+Math.max(0,Number(form.children)||0);
-    const nightly=Number(rate.rate||0)*(rate.pricing_mode==='per_person'?guests:1);
-    const subtotal=Math.round(nightly*nights*Number(rate.seasonal_multiplier||1));
-    if(alive)setQuote({ok:true,total:subtotal,subtotal,room_total:subtotal,nights,nightly_rate:nightly,currency:'INR',tax_total:0,addons_total:0,discount_total:0});
+    try{
+      const response=await fetch('/api/public/booking/stay/quote',{method:'POST',headers:{'content-type':'application/json'},cache:'no-store',
+        body:JSON.stringify({restaurant_id:hotel.id,property_id:hotel.stay_property_id,stay_type:stayType,
+          unit_type_id:room.id,rate_plan_id:rate.id,check_in:form.checkIn,check_out:form.checkOut,
+          adults:Number(form.adults)||1,children:Number(form.children)||0})});
+      const data=await response.json();
+      if(!response.ok||!data?.ok)throw new Error(data?.error||'Unable to calculate stay calendar quote.');
+      if(alive)setQuote(data);
+    }catch(e){if(alive)setQuoteError(e.message)}
     return;
   }
   try{const isCamp=stayType==='camp'&&bookingMode==='legacy_camp';const endpoint=isCamp?'/api/public/booking/camp/quote':'/api/public/booking/premium/quote';const res=await fetch(endpoint,{method:'POST',headers:{'content-type':'application/json'},cache:'no-store',body:JSON.stringify({hotel_id:hotel.id,room_type_id:room.id,rate_plan_id:rate.id,check_in:form.checkIn,check_out:form.checkOut,adults:Number(form.adults)||1,children:Number(form.children)||0,coupon_code:couponApplied||null,addons:selectedAddons,customer_id:form.customerId||null,corporate_code:form.corporateCode||null,negotiated_code:form.negotiatedCode||null})});const data=await res.json();if(!res.ok||!data?.ok)throw new Error(data?.error||'Unable to calculate booking quote.');if(alive)setQuote(data)}catch(e){if(alive)setQuoteError(e.message)}})();return()=>{alive=false}},[hotel?.id,room?.id,rate?.id,form.checkIn,form.checkOut,form.adults,form.children,couponApplied,JSON.stringify(selectedAddons)]);
@@ -242,7 +246,7 @@ useEffect(()=>{if(!hotel?.id)return;const save=()=>{if(booking)return;const payl
   if(payment.method!=='pay_at_hotel'&&!payment.proofUrl){setMsg('Please upload the payment receipt/screenshot.');return}
   setBusy(true);setMsg('');
   try{
-   const payload={booking_code:booking.booking_code,phone:form.phone,email:form.email,restaurant_id:hotel.id,hospitality_type:hotel.hospitality_type,verification_id:verificationId,verification_channel:verifyMode,payment_method:payment.method,reference:payment.reference||null,proof_url:payment.proofUrl||null,notes:payment.notes||preferences.special_requests||null};
+   const payload={booking_code:booking.booking_code,reservation_id:booking.reservation_id||booking.hms_reservation_id,phone:form.phone,email:form.email,restaurant_id:hotel.id,hospitality_type:hotel.hospitality_type,verification_id:verificationId,verification_channel:verifyMode,payment_method:payment.method,reference:payment.reference||null,proof_url:payment.proofUrl||null,notes:payment.notes||preferences.special_requests||null};
    const res=await fetch('/api/public/booking/payment',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});
    const data=await res.json().catch(()=>null);
    if(!res.ok||!data?.ok)throw new Error(data?.error||`Payment submission failed (HTTP ${res.status}).`);

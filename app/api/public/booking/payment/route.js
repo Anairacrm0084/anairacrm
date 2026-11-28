@@ -12,11 +12,69 @@ export async function POST(req){
   await enforceRateLimit(req,{scope:'public-booking:payment',limit:10,windowSeconds:60});
   const b=await req.json();
   for(const k of ['booking_code','payment_method']) if(!b?.[k]) return NextResponse.json({ok:false,error:`${k} is required`},{status:400});
-  if(String(b.hospitality_type||'').toLowerCase()==='camp'){
+  const stayType=String(b.hospitality_type||'').toLowerCase();
+  if(['homestay','guest_house','cottage'].includes(stayType)){
+    if(!b.restaurant_id||!b.reservation_id||!b.verification_id||!['phone','email'].includes(b.verification_channel)){
+      return NextResponse.json({ok:false,error:'Stay reservation and verified guest contact are required.'},{status:400});
+    }
+    if(b.payment_method!=='pay_at_hotel'&&b.payment_method!=='pay_at_stay'&&!b.proof_url){
+      return NextResponse.json({ok:false,error:'Please upload the payment receipt/screenshot.'},{status:400});
+    }
+    const db=adminDb();
+    const {data:stay,error:stayError}=await db.from('anaira_stay_reservations')
+      .select('id,restaurant_id,reservation_code,guest_phone,guest_email,status,total_amount')
+      .eq('id',b.reservation_id).eq('restaurant_id',b.restaurant_id)
+      .eq('reservation_code',String(b.booking_code).trim()).maybeSingle();
+    if(stayError) throw stayError;
+    if(!stay) throw new Error('Stay booking not found. Please return to the property and check your reservation.');
+    const channel=b.verification_channel;
+    const destination=channel==='email'?email(b.email):digits(b.phone);
+    const expected=channel==='email'?email(stay.guest_email):digits(stay.guest_phone);
+    if(!destination||destination!==expected) throw new Error('Verified guest contact does not match this booking.');
+    const {data:challenge,error:challengeError}=await db.from('anaira_guest_otp_challenges')
+      .select('id,tenant_id,channel,destination_hash,verified_at,expires_at')
+      .eq('id',b.verification_id).eq('tenant_id',stay.restaurant_id).eq('channel',channel).maybeSingle();
+    if(challengeError) throw challengeError;
+    if(!challenge?.verified_at ||
+       challenge.destination_hash!==hash(`${channel}:${destination}`) ||
+       new Date(challenge.verified_at).getTime()<Date.now()-30*60*1000 ||
+       (challenge.expires_at&&new Date(challenge.expires_at).getTime()<Date.now())){
+      throw new Error('Guest OTP verification is missing or expired. Please verify again.');
+    }
+    if(stay.status==='confirmed') return NextResponse.json({
+      ok:true,state:'already_confirmed',status:'confirmed',booking_code:stay.reservation_code,reservation_id:stay.id
+    });
+    if(stay.status!=='payment_pending') throw new Error('This stay booking is no longer awaiting property approval.');
+    const {data:hold,error:holdError}=await db.from('anaira_stay_inventory_holds')
+      .select('id,expires_at,status').eq('reservation_id',stay.id).eq('status','held')
+      .order('created_at',{ascending:false}).limit(1).maybeSingle();
+    if(holdError) throw holdError;
+    if(!hold||new Date(hold.expires_at).getTime()<=Date.now()) throw new Error('Stay inventory hold expired. Please check availability and create a new booking.');
+    // Same guest-facing contract as Camping: payment details are submitted now;
+    // only property-admin approval converts held inventory into sold inventory.
+    const method=b.payment_method==='pay_at_hotel'?'pay_at_stay':b.payment_method;
+    const hasProof=method==='bank_transfer'||method==='qr_upi';
+    const {error:updateError}=await db.from('anaira_stay_reservations').update({
+      payment_method:method,payment_reference:b.reference||null,payment_proof_url:b.proof_url||null,
+      payment_status:hasProof?'proof_submitted':'pending',balance_amount:stay.total_amount,updated_at:new Date().toISOString()
+    }).eq('id',stay.id).eq('restaurant_id',stay.restaurant_id).eq('status','payment_pending');
+    if(updateError) throw updateError;
+    const {error:txError}=await db.from('anaira_stay_booking_transactions').update({
+      state:hasProof?'payment_proof_submitted':'payment_pending',updated_at:new Date().toISOString(),
+      payload:{payment_method:method,payment_reference:b.reference||null,payment_proof_url:b.proof_url||null,approval_required:true}
+    }).eq('reservation_id',stay.id);
+    if(txError) throw txError;
+    return NextResponse.json({
+      ok:true,state:'pending_approval',status:'payment_pending',
+      payment_status:hasProof?'proof_submitted':'pending',
+      booking_code:stay.reservation_code,reservation_id:stay.id,approval_required:true
+    });
+  }
+  if(stayType==='camp'){
     if(!b.restaurant_id||!b.verification_id||!['phone','email'].includes(b.verification_channel)) return NextResponse.json({ok:false,error:'Property and verified guest contact are required.'},{status:400});
     if(b.payment_method!=='pay_at_hotel'&&!b.proof_url) return NextResponse.json({ok:false,error:'Payment receipt/screenshot is required.'},{status:400});
     const db=adminDb();
-    const {data:camp,error:campError}=await db.from('camp_reservations').select('id,restaurant_id,reservation_code,guest_phone,guest_email,status').eq('restaurant_id',b.restaurant_id).eq('reservation_code',String(b.booking_code).trim()).maybeSingle();
+    const {data:camp,error:campError}=await db.from('camp_reservations').select('id,restaurant_id,reservation_code,guest_phone,guest_email,status,total_amount').eq('restaurant_id',b.restaurant_id).eq('reservation_code',String(b.booking_code).trim()).maybeSingle();
     if(campError) throw campError;
     if(!camp) throw new Error('Camping booking not found.');
     const destination=b.verification_channel==='email'?email(b.email):digits(b.phone);
