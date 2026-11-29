@@ -117,6 +117,93 @@ export const pluginRegistry = {
         "subscribes": []
       }
     },
+    "homestay-management": {
+      "key": "homestay-management",
+      "name": "Anaira Homestay Management",
+      "route": "/plugins/homestay-management",
+      "category": "Hospitality",
+      "description": "Homestay property administration using the shared Stay Engine for units, rates, availability and reservations.",
+      "owner": "stay-engine",
+      "dataTable": "anaira_stay_properties",
+      "fields": ["name","stay_type","destination","city","state","active","marketplace_visible","updated_at"],
+      "recordFilter": {"column":"stay_type","value":"homestay"},
+      "readOnly": true,
+      "engine": {"key":"stay-engine","name":"Shared Stay Engine","route":"/booking-engine/stays","mode":"shared"},
+      "settingsSchema": [
+        {"key":"notifications_enabled","label":"Booking Notifications","type":"boolean","default":true},
+        {"key":"approval_required","label":"Require Property Admin Approval","type":"boolean","default":true},
+        {"key":"marketplace_enabled","label":"Marketplace Visibility","type":"boolean","default":true},
+        {"key":"guest_communication_enabled","label":"Guest Communication","type":"boolean","default":true}
+      ],
+      "permissions": ["homestay-management.view","homestay-management.manage","homestay-management.configure"],
+      "dependencies": [],
+      "events": {"publishes":["homestay-management.changed"],"subscribes":[]}
+    },
+    "guest-house-management": {
+      "key": "guest-house-management",
+      "name": "Anaira Guest House Management",
+      "route": "/plugins/guest-house-management",
+      "category": "Hospitality",
+      "description": "Guest house property administration using the shared Stay Engine for rooms, rates, availability and reservations.",
+      "owner": "stay-engine",
+      "dataTable": "anaira_stay_properties",
+      "fields": ["name","stay_type","destination","city","state","active","marketplace_visible","updated_at"],
+      "recordFilter": {"column":"stay_type","value":"guest_house"},
+      "readOnly": true,
+      "engine": {"key":"stay-engine","name":"Shared Stay Engine","route":"/booking-engine/stays","mode":"shared"},
+      "settingsSchema": [
+        {"key":"notifications_enabled","label":"Booking Notifications","type":"boolean","default":true},
+        {"key":"approval_required","label":"Require Property Admin Approval","type":"boolean","default":true},
+        {"key":"marketplace_enabled","label":"Marketplace Visibility","type":"boolean","default":true},
+        {"key":"guest_communication_enabled","label":"Guest Communication","type":"boolean","default":true}
+      ],
+      "permissions": ["guest-house-management.view","guest-house-management.manage","guest-house-management.configure"],
+      "dependencies": [],
+      "events": {"publishes":["guest-house-management.changed"],"subscribes":[]}
+    },
+    "cottage-management": {
+      "key": "cottage-management",
+      "name": "Anaira Cottage Management",
+      "route": "/plugins/cottage-management",
+      "category": "Hospitality",
+      "description": "Cottage property administration using the shared Stay Engine for cottage units, rates, availability and reservations.",
+      "owner": "stay-engine",
+      "dataTable": "anaira_stay_properties",
+      "fields": ["name","stay_type","destination","city","state","active","marketplace_visible","updated_at"],
+      "recordFilter": {"column":"stay_type","value":"cottage"},
+      "readOnly": true,
+      "engine": {"key":"stay-engine","name":"Shared Stay Engine","route":"/booking-engine/stays","mode":"shared"},
+      "settingsSchema": [
+        {"key":"notifications_enabled","label":"Booking Notifications","type":"boolean","default":true},
+        {"key":"approval_required","label":"Require Property Admin Approval","type":"boolean","default":true},
+        {"key":"marketplace_enabled","label":"Marketplace Visibility","type":"boolean","default":true},
+        {"key":"guest_communication_enabled","label":"Guest Communication","type":"boolean","default":true}
+      ],
+      "permissions": ["cottage-management.view","cottage-management.manage","cottage-management.configure"],
+      "dependencies": [],
+      "events": {"publishes":["cottage-management.changed"],"subscribes":[]}
+    },
+    "camping-management": {
+      "key": "camping-management",
+      "name": "Anaira Camping Management",
+      "route": "/plugins/camping-management",
+      "category": "Hospitality",
+      "description": "Camping property administration using the dedicated Camping Engine for tents, camp units, per-person pricing, availability and reservations.",
+      "owner": "camping-engine",
+      "dataTable": "camp_properties",
+      "fields": ["name","destination","city","state","active","marketplace_visible","updated_at"],
+      "readOnly": true,
+      "engine": {"key":"camping-engine","name":"Dedicated Camping Engine","route":"/booking-engine/camping","mode":"dedicated"},
+      "settingsSchema": [
+        {"key":"notifications_enabled","label":"Booking Notifications","type":"boolean","default":true},
+        {"key":"approval_required","label":"Require Property Admin Approval","type":"boolean","default":true},
+        {"key":"marketplace_enabled","label":"Marketplace Visibility","type":"boolean","default":true},
+        {"key":"per_person_pricing","label":"Enable Per-Person Pricing","type":"boolean","default":true}
+      ],
+      "permissions": ["camping-management.view","camping-management.manage","camping-management.configure"],
+      "dependencies": [],
+      "events": {"publishes":["camping-management.changed"],"subscribes":[]}
+    },
     "hotel-booking": {
       "key": "hotel-booking",
       "name": "Anaira Booking Engine",
@@ -238,7 +325,7 @@ export const pluginRegistry = {
         "hotel-booking.manage",
         "hotel-booking.configure"
       ],
-      "dependencies": [],
+      "dependencies": ["hotel-management-suite"],
       "events": {
         "publishes": [
           "hotel-booking.changed"
@@ -373,9 +460,11 @@ export const pluginRegistry = {
       "name": "Hotel PMS",
       "route": "/pms",
       "category": "Hotel",
-      "description": "Reservations, room inventory, front desk and housekeeping.",
-      "owner": "hotel-pms",
+      "description": "Hotel PMS workflows operating on the canonical Hotel Management System data and reservation engine.",
+      "owner": "hotel-management-suite",
       "dataTable": "hms_rooms",
+      "readOnly": true,
+      "engine": {"key":"hotel-management-suite","name":"Anaira Hotel Management System","route":"/hotel-management","mode":"shared"},
       "fields": [
         "room_number",
         "room_type_id",
@@ -476,7 +565,7 @@ export const pluginRegistry = {
         "hotel-pms.manage",
         "hotel-pms.configure"
       ],
-      "dependencies": [],
+      "dependencies": ["hotel-management-suite"],
       "events": {
         "publishes": [
           "hotel-pms.changed"
@@ -2897,8 +2986,10 @@ export const pluginRegistry = {
       "route": "/reputation",
       "category": "CRM Platform",
       "description": "Enterprise CRM module: Review & Reputation",
-      "owner": "reputation",
+      "owner": "ai-review-system",
       "dataTable": "crm_reviews",
+      "readOnly": true,
+      "engine": {"key":"ai-review-system","name":"Anaira AI Review Automation","route":"/ai-reviews","mode":"shared"},
       "fields": [
         "source",
         "author_name",

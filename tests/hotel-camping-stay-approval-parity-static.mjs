@@ -1,0 +1,13 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const migration=fs.readFileSync('supabase/migrations/20261129110000_hotel_camping_stay_approval_parity.sql','utf8');
+const payment=fs.readFileSync('app/api/public/booking/payment/route.js','utf8');
+const admin=fs.readFileSync('app/HotelBookingAdmin.js','utf8');
+assert.match(migration,/state','pending_approval/);
+assert.match(migration,/set status='payment_pending'/);
+assert.match(migration,/Approve the hotel booking before verifying/);
+assert.match(migration,/anaira_hotel_inventory_holds/);
+assert.match(admin,/Approve &amp; Confirm/);
+assert.match(admin,/Reject Booking/);
+assert.match(payment,/anaira_submit_hotel_payment/);
+console.log('Hotel camping/stay approval parity static checks: 7/7 PASS');

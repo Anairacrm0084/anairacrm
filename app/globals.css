@@ -1514,3 +1514,400 @@ pre {
 .anaira-developer-brand-controls input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .anaira-developer-brand-controls label{position:relative;overflow:hidden;cursor:pointer}
 @media(max-width:620px){.anaira-store-developer-credit{font-size:9px;gap:7px;padding:10px 8px}.anaira-store-developer-credit img{width:24px;height:24px;flex-basis:24px}.anaira-store-credit-copy{gap:4px 8px}.anaira-developer-brand-editor{align-items:flex-start}.anaira-developer-brand-preview{width:90px;height:90px;flex-basis:90px}}
+
+
+/* Plugin Control Center: explicitly scoped grouped layout */
+.plugin-control-center {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  min-width: 0;
+}
+.plugin-business-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
+}
+.plugin-group {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+.plugin-group > button {
+  min-height: 76px;
+}
+.plugin-group-body {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+.plugin-business-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)) !important;
+  gap: 12px !important;
+  width: 100%;
+  min-width: 0;
+}
+.plugin-business-grid > .module-card {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+}
+.plugin-crm-suite {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+.plugin-crm-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+  width: 100%;
+  min-width: 0;
+}
+.plugin-crm-group {
+  min-width: 0;
+  align-self: start;
+}
+.plugin-crm-modules {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)) !important;
+  gap: 9px !important;
+  min-width: 0;
+}
+.plugin-crm-modules > * {
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  .plugin-crm-groups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+/* Final Plugin Control Center layout: visual hierarchy and readable cards */
+.plugin-control-center { display:flex !important; flex-direction:column !important; gap:22px !important; width:100% !important; min-width:0 !important; }
+.plugin-business-groups { display:flex !important; flex-direction:column !important; gap:18px !important; }
+.plugin-group { border:1px solid #e4dcc8 !important; border-radius:15px !important; overflow:hidden !important; background:#fff !important; box-shadow:0 4px 16px rgba(5,48,31,.07) !important; }
+.plugin-group > button { min-height:88px !important; padding:18px 22px !important; background:linear-gradient(100deg,rgba(218,170,69,.13),rgba(7,54,36,.025)) !important; }
+.plugin-group > button strong { font-size:18px !important; line-height:1.35 !important; color:#073522 !important; }
+.plugin-group > button .subtitle { font-size:13px !important; line-height:1.5 !important; }
+.plugin-group-body { padding:18px !important; background:#fbfaf6 !important; }
+.plugin-business-grid { display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:16px !important; }
+.plugin-business-grid > .module-card { min-height:205px !important; padding:19px !important; border:1px solid #e8dfca !important; border-radius:13px !important; box-shadow:0 3px 12px rgba(5,48,31,.055) !important; }
+.plugin-business-grid .module-card h3 { font-size:16px !important; line-height:1.4 !important; margin:9px 0 6px !important; color:#073522 !important; }
+.plugin-business-grid .module-card p { font-size:13px !important; line-height:1.55 !important; color:#65736b !important; }
+.plugin-business-grid .module-card .subtitle { font-size:12px !important; }
+.plugin-business-grid .module-card .btn { min-height:38px !important; padding:8px 12px !important; font-size:12px !important; }
+.plugin-crm-suite { padding:22px !important; border:1px solid #e4dcc8 !important; border-radius:16px !important; box-shadow:0 4px 16px rgba(5,48,31,.07) !important; }
+.plugin-crm-suite h2 { font-size:22px !important; color:#073522 !important; }
+.plugin-crm-groups { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:16px !important; margin-top:18px !important; }
+.plugin-crm-group { padding:17px !important; border:1px solid #e8dfca !important; border-radius:13px !important; }
+.plugin-crm-group h3 { font-size:16px !important; color:#073522 !important; }
+.plugin-crm-modules { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:10px !important; }
+.plugin-crm-modules > * { min-height:64px !important; }
+@media (max-width:1200px) {
+ .plugin-business-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+ .plugin-crm-groups { grid-template-columns:1fr !important; }
+}
+@media (max-width:700px) {
+ .plugin-business-grid,.plugin-crm-modules { grid-template-columns:1fr !important; }
+ .plugin-group > button { padding:14px !important; align-items:flex-start !important; }
+ .plugin-group > button > span:last-child { flex-wrap:wrap !important; justify-content:flex-end !important; }
+ .plugin-group-body,.plugin-crm-suite { padding:13px !important; }
+}
+
+
+/* =========================================================
+   ANAIRA CAMPING BOOKING ENGINE — dedicated responsive UI
+   Scoped to .camp-admin; does not alter Hotel PMS or other modules.
+   ========================================================= */
+.camp-admin {
+  --camp-forest:#073b2a;
+  --camp-forest-2:#0d5139;
+  --camp-gold:#c99a3b;
+  --camp-ink:#172b22;
+  --camp-muted:#68776f;
+  --camp-line:#e5e9e3;
+  --camp-soft:#f5f8f5;
+  width:min(100%, 1560px);
+  margin:0 auto;
+  padding:28px clamp(14px,2.5vw,36px) 48px;
+  color:var(--camp-ink);
+  display:flex;
+  flex-direction:column;
+  gap:22px;
+  box-sizing:border-box;
+}
+.camp-admin * { box-sizing:border-box; }
+.camp-admin > header {
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:24px;
+  padding:28px 30px;
+  border:1px solid rgba(201,154,59,.32);
+  border-radius:20px;
+  background:linear-gradient(115deg,#073b2a 0%,#0d5139 72%,#176044 100%);
+  color:#fff;
+  box-shadow:0 12px 30px rgba(7,59,42,.13);
+}
+.camp-admin > header small {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  color:#e7c77f;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.13em;
+  text-transform:uppercase;
+}
+.camp-admin > header h1 {
+  margin:9px 0 7px;
+  color:#fff;
+  font-size:clamp(25px,3vw,34px);
+  line-height:1.15;
+  font-weight:800;
+  letter-spacing:-.025em;
+}
+.camp-admin > header p {
+  margin:0;
+  max-width:760px;
+  color:rgba(255,255,255,.78);
+  font-size:14px;
+  line-height:1.65;
+}
+.camp-admin > header select {
+  min-width:240px;
+  max-width:330px;
+  min-height:46px;
+  padding:0 14px;
+  border:1px solid rgba(255,255,255,.3);
+  border-radius:11px;
+  background:#fff;
+  color:#173b2b;
+  font-weight:650;
+}
+.camp-admin > nav {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  padding:7px;
+  border:1px solid var(--camp-line);
+  border-radius:14px;
+  background:#fff;
+  box-shadow:0 4px 14px rgba(18,45,29,.045);
+  overflow-x:auto;
+  scrollbar-width:thin;
+}
+.camp-admin > nav button {
+  flex:0 0 auto;
+  min-height:42px;
+  padding:10px 17px;
+  border:1px solid transparent;
+  border-radius:9px;
+  background:transparent;
+  color:#53645a;
+  font-size:13px;
+  font-weight:700;
+  cursor:pointer;
+  transition:background .16s ease,color .16s ease,box-shadow .16s ease;
+}
+.camp-admin > nav button:hover { background:#f2f6f2; color:var(--camp-forest); }
+.camp-admin > nav button.active {
+  color:#fff;
+  background:var(--camp-forest);
+  box-shadow:0 3px 9px rgba(7,59,42,.18);
+}
+.camp-admin .panel {
+  min-width:0;
+  padding:24px;
+  border:1px solid var(--camp-line);
+  border-radius:17px;
+  background:#fff;
+  box-shadow:0 5px 20px rgba(18,45,29,.055);
+}
+.camp-admin .panel h2 {
+  margin:0 0 8px;
+  color:var(--camp-forest);
+  font-size:20px;
+  line-height:1.35;
+  font-weight:800;
+  letter-spacing:-.015em;
+}
+.camp-admin .panel > p {
+  margin:0 0 18px;
+  color:var(--camp-muted);
+  font-size:13px;
+  line-height:1.6;
+}
+.camp-admin .stats {
+  display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:13px;
+}
+.camp-admin .stats > b {
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:8px;
+  min-height:112px;
+  padding:19px;
+  border:1px solid #e4eae3;
+  border-top:3px solid var(--camp-gold);
+  border-radius:14px;
+  background:linear-gradient(180deg,#fff,#f8faf7);
+  color:var(--camp-forest);
+  font-size:27px;
+  line-height:1;
+  font-weight:850;
+  font-variant-numeric:tabular-nums;
+}
+.camp-admin .stats > b span {
+  color:#718077;
+  font-size:12px;
+  line-height:1.35;
+  font-weight:650;
+}
+.camp-admin .form {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:16px;
+  margin-top:18px;
+}
+.camp-admin .form label {
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+  min-width:0;
+  color:#34483c;
+  font-size:12px;
+  font-weight:750;
+}
+.camp-admin .form label:has(input[type="checkbox"]) {
+  flex-direction:row;
+  align-items:center;
+  align-self:center;
+  min-height:44px;
+}
+.camp-admin .form input:not([type="checkbox"]),
+.camp-admin .form select,
+.camp-admin .form textarea {
+  width:100%;
+  min-height:44px;
+  padding:10px 12px;
+  border:1px solid #dce4dc;
+  border-radius:9px;
+  outline:none;
+  background:#fff;
+  color:#1d3327;
+  font-family:inherit; font-size:14px; font-weight:500; line-height:1.4;
+  transition:border-color .15s ease,box-shadow .15s ease;
+}
+.camp-admin .form textarea { min-height:100px; resize:vertical; }
+.camp-admin .form input:focus,
+.camp-admin .form select:focus,
+.camp-admin .form textarea:focus {
+  border-color:#38805e;
+  box-shadow:0 0 0 3px rgba(56,128,94,.12);
+}
+.camp-admin .form input[type="checkbox"] { width:17px; height:17px; accent-color:var(--camp-forest); }
+.camp-admin .form .wide { grid-column:1/-1; }
+.camp-admin button:not(.active),
+.camp-admin .btn {
+  cursor:pointer;
+}
+.camp-admin .form > button,
+.camp-admin .panel > button,
+.camp-admin .actions button,
+.camp-admin .btn.primary {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:max-content;
+  max-width:100%;
+  min-height:42px;
+  padding:10px 17px;
+  border:1px solid var(--camp-forest);
+  border-radius:9px;
+  background:var(--camp-forest);
+  color:#fff;
+  font-size:13px;
+  font-weight:750;
+  text-decoration:none;
+  box-shadow:0 3px 8px rgba(7,59,42,.12);
+}
+.camp-admin button:disabled { opacity:.55; cursor:not-allowed; }
+.camp-admin .list {
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  margin-top:20px;
+}
+.camp-admin .list article {
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px 20px;
+  padding:15px 16px;
+  border:1px solid #e6ebe5;
+  border-radius:11px;
+  background:#fbfcfa;
+}
+.camp-admin .list article > b {
+  color:#193c2a;
+  font-size:13px;
+  font-weight:800;
+}
+.camp-admin .list article > span {
+  color:#64746a;
+  font-size:12px;
+  line-height:1.55;
+  text-align:right;
+}
+.camp-admin .list .actions { width:100%; }
+.camp-admin .list .actions button { min-height:35px; padding:7px 12px; font-size:12px; }
+.camp-admin .notice,
+.camp-admin .error {
+  padding:13px 16px;
+  border-radius:10px;
+  font-size:13px;
+  line-height:1.5;
+}
+.camp-admin .notice {
+  border:1px solid #b9ddc4;
+  background:#f0faf2;
+  color:#21613a;
+}
+.camp-admin .error {
+  border:1px solid #f0c4bd;
+  background:#fff4f1;
+  color:#9b3426;
+}
+.camp-admin > .panel ul { display:grid; gap:12px; margin:18px 0 0; padding-left:21px; color:#53645a; font-size:13px; line-height:1.55; }
+.camp-admin > .panel ul li::marker { color:var(--camp-gold); }
+@media (max-width:1150px) {
+  .camp-admin .stats { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media (max-width:760px) {
+  .camp-admin { padding:16px 12px 32px; gap:15px; }
+  .camp-admin > header { flex-direction:column; padding:21px 18px; border-radius:15px; }
+  .camp-admin > header select { width:100%; max-width:none; }
+  .camp-admin > nav { margin:0 -1px; }
+  .camp-admin > nav button { padding:9px 13px; }
+  .camp-admin .stats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+  .camp-admin .stats > b { min-height:94px; padding:14px; font-size:23px; }
+  .camp-admin .panel { padding:17px 14px; }
+  .camp-admin .form { grid-template-columns:1fr; gap:13px; }
+  .camp-admin .form .wide { grid-column:auto; }
+  .camp-admin .list article { flex-direction:column; }
+  .camp-admin .list article > span { text-align:left; }
+}
+@media (max-width:380px) {
+  .camp-admin .stats { grid-template-columns:1fr; }
+}

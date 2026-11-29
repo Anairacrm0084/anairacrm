@@ -20,17 +20,50 @@ const PERMISSION_BY_ROUTE = {
   '/delivery':'delivery.order.view','/store':'store.view','/channel-manager':'ota.sync.view','/pos':'pos.order.view','/housekeeping':'housekeeping.task.view','/my-work':'task.view','/team-tasks':'task.view',
   '/import-export':'customer.export','/activity':'staff.activity','/store-builder':'store.view','/plugins/seo-system/settings':'seo-system.configure'
 };
-const SUPER_ONLY_ROUTES = ['/super-admin','/anaira/super-admin','/admin','/properties','/business-admins','/audit','/platform-settings','/system','/super-admin/marketplace-settings','/super-admin/hotel-marketplace-settings','/super-admin/booking-engine','/super-admin/stores','/super-admin/anaira-store','/super-admin/property-stores','/super-admin/platform-domains'];
+const SUPER_ONLY_ROUTES = ['/super-admin','/anaira/super-admin','/admin','/properties','/business-admins','/audit','/platform-settings','/system','/super-admin/marketplace-settings','/super-admin/hotel-marketplace-settings','/super-admin/booking-engine','/super-admin/booking-analytics','/super-admin/stores','/super-admin/anaira-store','/super-admin/property-stores','/super-admin/platform-domains'];
 const ADMIN_ONLY_ROUTES = ['/store-builder','/users','/roles','/restaurant-setup'];
 const BUSINESS_SETTINGS_ROUTE='/business-settings';
 
 const SUPER_GROUPS = [
-  {title:'COMMAND CENTER',items:[['▦','Dashboard','/admin'],['◈','ANAIRA Platform','/anaira/super-admin'],['▦','Properties / Tenants','/properties'],['♙','Business Admins','/business-admins'],['♙','Users & Staff','/users'],['◆','Roles & Profiles','/roles'],['◇','Plugin Control Center','/plugins'],['⚙','Global Integrations','/super-admin/integrations'],['◆','SEO System','/seo'],['★','AI Review Automation','/ai-reviews'],['◫','Audit Logs','/audit'],['◉','My Profile','/profile'],['⚙','Platform Settings','/platform-settings'],['🌐','Platform Domain Routing','/super-admin/platform-domains'],['▣','Global Booking Engine','/super-admin/booking-engine'],['⌂','Hotel Profile / Setup','/hotel-management/setup'],['♨','Restaurant Profile / Setup','/restaurant-setup']]},
-  {title:'ANAIRA STORES',items:[['◆','ANAIRA Store & QR','/super-admin/anaira-store'],['🏨','Hotel Marketplace Store','/anaira/hotels'],['⚙','Hotel Marketplace Settings','/super-admin/hotel-marketplace-settings'],['🍽','Restaurant Marketplace','/store'],['⚙','Restaurant Marketplace Settings','/super-admin/marketplace-settings']]},
-  {title:'ANAIRA BOOKING ENGINE',items:[['✓','Property Marketplace Approval','/super-admin/property-stores'],['🌐','Property Custom Domains','/super-admin/store-domains'],['⌂','All Stays Management','/booking-engine/stays'],['🏕','Camping Booking Engine','/booking-engine/camping'],['▣','Unified Booking & Payments','/booking-engine'],['▦','Hotel / Property Management','/hotel-management']]},
-  {title:'CRM PLATFORM',items:[['◉','Customer 360','/customer-360'],['⌂','Hotel Guest CRM','/hotel-guest-crm'],['♨','Restaurant CRM','/restaurant'],['◆','Leads & Sales','/leads'],['▣','Corporate CRM','/corporate'],['♢','Partners','/partners'],['↔','Timeline / Interactions','/timeline'],['★','Guest Relations','/guest-relations'],['⚠','Complaints / Service Recovery','/complaints'],['★','Loyalty','/loyalty'],['◇','Segmentation','/segmentation'],['✦','VIP Management','/vip'],['◈','Offers & Coupons','/marketing'],['✉','Campaigns','/campaigns'],['◌','WhatsApp CRM','/whatsapp-crm'],['⚙','Workflows / Automation','/workflows'],['✦','Events & Upselling','/events']]},
-  {title:'BUSINESS INTELLIGENCE',items:[['▤','Analytics','/analytics'],['₹','Revenue Management','/revenue'],['◈','Forecasting','/forecasting'],['◈','Competitor Intelligence','/competitors'],['⇄','OTA / Channel Performance','/ota'],['✧','AI Insights','/ai'],['✧','Decision Intelligence','/intelligence']]},
-  {title:'OPERATIONS',items:[['⌂','Hotel Booking','/booking'],['▣','Booking Engine Control','/booking-engine'],['▦','Anaira Hotel Management','/hotel-management'],['▤','Hotel PMS','/pms'],['◫','Restaurant Reservation','/reservation'],['▣','Anaira POS','/pos'],['◉','Food Delivery','/delivery'],['⇄','Channel / OTA Manager','/channel-manager'],['⚙','Hotel Setup','/hotel-management/setup'],['♨','Restaurant Setup','/restaurant-setup']]},
+  {title:'COMMAND CENTER',items:[
+    ['▦','Dashboard','/admin'],['◈','ANAIRA Platform','/anaira/super-admin'],['▦','Properties / Tenants','/properties'],
+    ['♙','Business Admins','/business-admins'],['♙','Users & Staff','/users'],['◆','Roles & Profiles','/roles'],
+    ['◇','Plugin Control Center','/plugins'],['⚙','Global Integrations','/super-admin/integrations'],
+    ['◆','SEO System','/seo'],['★','AI Review Automation','/ai-reviews'],['◫','Audit Logs','/audit'],
+    ['◉','My Profile','/profile'],['⚙','Platform Settings','/platform-settings'],['🌐','Platform Domain Routing','/super-admin/platform-domains']
+  ]},
+  {title:'ANAIRA STORES',items:[
+    ['◆','ANAIRA Store & QR','/super-admin/anaira-store'],['🏨','Hotel Marketplace Store','/anaira/hotels'],
+    ['⚙','Hotel Marketplace Settings','/super-admin/hotel-marketplace-settings'],
+    ['🍽','Restaurant Marketplace','/store'],['⚙','Restaurant Marketplace Settings','/super-admin/marketplace-settings']
+  ]},
+  {title:'ANAIRA BOOKING ENGINE',items:[
+    ['▦','Booking Engine Overview','/super-admin/booking-engine'],['📊','Global vs Direct Booking Analytics','/super-admin/booking-analytics'],
+    ['✓','Property Marketplace Approval','/super-admin/property-stores'],['🌐','Property Custom Domains','/super-admin/store-domains'],
+    ['⌂','All Stays Management','/booking-engine/stays'],['🏕','Camping Booking Engine','/booking-engine/camping'],
+    ['▣','Unified Booking & Payments','/booking-engine'],['▤','All Reservations','/super-admin/all-reservations'],
+    ['⇄','Channel / OTA Manager','/channel-manager']
+  ]},
+  {title:'HOTEL & PROPERTY MANAGEMENT',items:[
+    ['▦','Hotel / Property Management','/hotel-management'],['⌂','Hotel Profile / Setup','/hotel-management/setup'],['▤','Hotel PMS','/pms']
+  ]},
+  {title:'RESTAURANT OPERATIONS',items:[
+    ['♨','Restaurant Profile / Setup','/restaurant-setup'],['◫','Restaurant Reservation','/reservation'],
+    ['▣','Anaira POS','/pos'],['◉','Food Delivery','/delivery']
+  ]},
+  {title:'CRM PLATFORM',items:[
+    ['◉','Customer 360','/customer-360'],['⌂','Hotel Guest CRM','/hotel-guest-crm'],['♨','Restaurant CRM','/restaurant'],
+    ['◆','Leads & Sales','/leads'],['▣','Corporate CRM','/corporate'],['♢','Partners','/partners'],
+    ['↔','Timeline / Interactions','/timeline'],['★','Guest Relations','/guest-relations'],
+    ['⚠','Complaints / Service Recovery','/complaints'],['★','Loyalty','/loyalty'],['◇','Segmentation','/segmentation'],
+    ['✦','VIP Management','/vip'],['◈','Offers & Coupons','/marketing'],['✉','Campaigns','/campaigns'],
+    ['◌','WhatsApp CRM','/whatsapp-crm'],['⚙','Workflows / Automation','/workflows'],['✦','Events & Upselling','/events']
+  ]},
+  {title:'BUSINESS INTELLIGENCE',items:[
+    ['▤','Analytics','/analytics'],['₹','Revenue Management','/revenue'],['◈','Forecasting','/forecasting'],
+    ['◈','Competitor Intelligence','/competitors'],['⇄','OTA / Channel Performance','/ota'],
+    ['✧','AI Insights','/ai'],['✧','Decision Intelligence','/intelligence']
+  ]}
 ];
 
 const HOSPITALITY_MANAGEMENT_GROUPS = {
@@ -457,7 +490,7 @@ export function AppShell({children, active}) {
     setOpenGroups(prev=>{
       const next={};
       visibleGroups.forEach(g=>{
-        const containsActive=g.items.some(item=>item.href===pathname);
+        const containsActive=g.items.some(item=>{const href=String(item.href||'').split('?')[0];return pathname===href||pathname.startsWith(href+'/');});
         next[g.title]=typeof prev[g.title]==='boolean'?prev[g.title]:containsActive;
       });
       return next;

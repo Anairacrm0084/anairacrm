@@ -1,0 +1,40 @@
+ANAIRA PLUGIN CANONICAL OWNERSHIP UPDATE
+Date: 2026-11-29
+
+Completed in this source update
+1. Hotel PMS is now a read-only workflow facade owned by hotel-management-suite.
+   - Canonical table: hms_rooms
+   - Canonical engine: Anaira Hotel Management System (/hotel-management)
+   - Existing PMS RPC workflows remain available through the Hotel PMS module.
+   - Plugin activation enforces the Hotel Management System dependency.
+   - The UI enables required dependencies before enabling a dependent plugin and blocks disabling the canonical HMS while Hotel PMS remains active.
+
+2. Review & Reputation is now a read-only CRM view over the canonical crm_reviews table owned by ai-review-system.
+   - AI Review Automation owns ingestion, classification, reply generation, publishing and worker workflows.
+   - CRM Reputation retains its CRM-facing view and service-recovery action.
+   - Duplicate reply generation / publishing actions were removed from CRM Reputation.
+   - The CRM Reputation page links to the canonical AI Review Automation page.
+
+3. Server-side plugin action API now validates enabled state for the requested plugin, CRM parent for CRM child modules, and every declared plugin dependency.
+
+4. Plugin runtime definitions now explicitly scope CRM and review records by tenant_id, and hotel records by restaurant_id.
+
+5. Fixed an undefined propertyId reference in AI CRM customer context loading by passing the property scope explicitly.
+
+6. Added migration 20261129130000_plugin_canonical_ownership.sql to synchronize canonical ownership metadata in anaira_plugin_manifests without moving or deleting business data.
+
+Validation performed
+- Catalog: 45 entries, 45 unique keys.
+- Registry: 45 plugin definitions.
+- CRM modules: 29.
+- Hotel PMS owner/table/engine mapping: verified.
+- Reputation owner/table/engine mapping: verified.
+- Node syntax checks: pluginCatalog.js, pluginRegistry.js, pluginEngine.js and plugin action route passed.
+- TypeScript parser JSX syntax checks: PluginPage.js and plugin action route passed.
+- ZIP integrity check: performed after packaging.
+
+Important deployment notes
+- The SQL migration is included but has NOT been applied to Supabase.
+- Existing tenant-isolation RLS policies are retained. This update does not claim that RLS independently enforces every plugin's activation switch; shared CRM tables are consumed by multiple workflows, so adding table-level activation policies without a complete cross-module access map could break booking/POS/review integrations.
+- Live tenant E2E tests and production build require the connected project credentials/environment and must be run after applying the migration.
+- No GitHub commit/push was made.

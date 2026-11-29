@@ -10,7 +10,7 @@ export default async function LegacyCampingStoreRedirect({params,searchParams}) 
   const {id} = await params;
   const query = await searchParams;
   const values = new URLSearchParams({stay_type:'camp'});
-  for (const key of ['check_in','check_out','adults','children']) {
+  for (const key of ['check_in','check_out','adults','children','booking_source','utm_source','utm_medium','utm_campaign','utm_content','utm_term','ref']) {
     const value = query?.[key];
     if (typeof value === 'string' && value) values.set(key,value);
   }

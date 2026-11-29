@@ -2,15 +2,15 @@ export const pluginCatalog = [
   {
     "key": "crm",
     "name": "Anaira CRM",
-    "category": "Customer",
+    "category": "CRM & Customer Growth",
     "description": "Customer 360, guest history, loyalty, campaigns and relationship intelligence.",
-    "route": "/customer-360",
+    "route": "/crm",
     "core": false
   },
   {
     "key": "hotel-booking",
     "name": "Anaira Booking Engine",
-    "category": "Hotel",
+    "category": "Hotel & Stay",
     "description": "Direct booking, availability, rate plans, add-ons, payments and confirmations.",
     "route": "/booking-engine",
     "core": false
@@ -18,7 +18,7 @@ export const pluginCatalog = [
   {
     "key": "hotel-management-suite",
     "name": "Anaira Hotel Management System",
-    "category": "Hotel",
+    "category": "Hotel & Stay",
     "description": "Front desk, rooms, reservations, stays, housekeeping, rates, inventory and folios.",
     "route": "/hotel-management",
     "core": false
@@ -26,8 +26,8 @@ export const pluginCatalog = [
   {
     "key": "hotel-pms",
     "name": "Hotel PMS",
-    "category": "Hotel",
-    "description": "Reservations, room inventory, front desk and housekeeping.",
+    "category": "Hotel & Stay",
+    "description": "Hotel PMS workflows using the canonical Hotel Management System data and reservation engine.",
     "route": "/pms",
     "core": false
   },
@@ -42,7 +42,7 @@ export const pluginCatalog = [
   {
     "key": "food-delivery",
     "name": "Food Delivery Marketplace",
-    "category": "Commerce",
+    "category": "Commerce & Distribution",
     "description": "Customer ordering and delivery operations.",
     "route": "/delivery",
     "core": false
@@ -50,7 +50,7 @@ export const pluginCatalog = [
   {
     "key": "restaurant-store",
     "name": "Restaurant Store Builder",
-    "category": "Commerce",
+    "category": "Commerce & Distribution",
     "description": "Branded restaurant storefronts.",
     "route": "/restaurant-stores",
     "core": false
@@ -58,7 +58,7 @@ export const pluginCatalog = [
   {
     "key": "anaira-pos",
     "name": "Anaira POS",
-    "category": "Operations",
+    "category": "Core Platform",
     "description": "Restaurant billing, KOT, KDS, menu and payments.",
     "route": "/pos",
     "core": true
@@ -66,7 +66,7 @@ export const pluginCatalog = [
   {
     "key": "channel-manager",
     "name": "Channel / OTA Manager",
-    "category": "Distribution",
+    "category": "Commerce & Distribution",
     "description": "OTA inventory, rates and reservations.",
     "route": "/channel-manager",
     "core": false
@@ -74,7 +74,7 @@ export const pluginCatalog = [
   {
     "key": "marketplace",
     "name": "Anaira Marketplace",
-    "category": "Commerce",
+    "category": "Core Platform",
     "description": "First-party marketplace orchestration for hotel and restaurant discovery, booking and ordering surfaces.",
     "route": "/marketplace",
     "core": true
@@ -82,7 +82,7 @@ export const pluginCatalog = [
   {
     "key": "seo-system",
     "name": "Anaira SEO System",
-    "category": "CRM / Marketing",
+    "category": "Marketing & Reputation",
     "description": "Technical SEO, crawler, keywords, rankings, integrations, AI content and analytics.",
     "route": "/seo",
     "core": false
@@ -90,7 +90,7 @@ export const pluginCatalog = [
   {
     "key": "ai-review-system",
     "name": "Anaira AI Review Automation",
-    "category": "CRM / Reputation",
+    "category": "Marketing & Reputation",
     "description": "Generic multi-business review ingestion, AI replies, requests, recovery and reputation analytics for hospitality, retail, salons, clinics, professionals and local services.",
     "route": "/ai-reviews",
     "core": false
@@ -98,7 +98,7 @@ export const pluginCatalog = [
   {
     "key": "customer_360",
     "name": "Customer 360",
-    "category": "CRM Platform",
+    "category": "CRM & Customer Growth",
     "description": "Enterprise CRM module: Customer 360",
     "route": "/customer-360",
     "core": false
@@ -106,7 +106,7 @@ export const pluginCatalog = [
   {
     "key": "customer_intelligence",
     "name": "Customer Intelligence",
-    "category": "CRM Platform",
+    "category": "CRM & Customer Growth",
     "description": "Enterprise CRM module: Customer Intelligence",
     "route": "/customer-intelligence",
     "core": false
@@ -114,7 +114,7 @@ export const pluginCatalog = [
   {
     "key": "hotel_guest_crm",
     "name": "Hotel Guest CRM",
-    "category": "CRM Platform",
+    "category": "CRM & Customer Growth",
     "description": "Enterprise CRM module: Hotel Guest CRM",
     "route": "/hotel-guest-crm",
     "core": false
@@ -122,7 +122,7 @@ export const pluginCatalog = [
   {
     "key": "restaurant_crm",
     "name": "Restaurant CRM",
-    "category": "CRM Platform",
+    "category": "CRM & Customer Growth",
     "description": "Enterprise CRM module: Restaurant CRM",
     "route": "/restaurant-crm",
     "core": false
@@ -130,7 +130,7 @@ export const pluginCatalog = [
   {
     "key": "customer_ltv",
     "name": "Customer Lifetime Value",
-    "category": "CRM Platform",
+    "category": "CRM & Customer Growth",
     "description": "Enterprise CRM module: Customer Lifetime Value",
     "route": "/customer-ltv",
     "core": false
@@ -138,7 +138,7 @@ export const pluginCatalog = [
   {
     "key": "lead_management",
     "name": "Lead Management",
-    "category": "CRM Platform",
+    "category": "CRM & Customer Growth",
     "description": "Enterprise CRM module: Lead Management",
     "route": "/lead-management",
     "core": false
@@ -146,7 +146,7 @@ export const pluginCatalog = [
   {
     "key": "followups",
     "name": "Follow-up Management",
-    "category": "CRM Platform",
+    "category": "CRM & Customer Growth",
     "description": "Enterprise CRM module: Follow-up Management",
     "route": "/followups",
     "core": false
@@ -154,7 +154,7 @@ export const pluginCatalog = [
   {
     "key": "corporate_crm",
     "name": "Corporate CRM",
-    "category": "CRM Platform",
+    "category": "CRM & Customer Growth",
     "description": "Enterprise CRM module: Corporate CRM",
     "route": "/corporate-crm",
     "core": false
@@ -162,7 +162,7 @@ export const pluginCatalog = [
   {
     "key": "partner_crm",
     "name": "Partner CRM",
-    "category": "CRM Platform",
+    "category": "CRM & Customer Growth",
     "description": "Enterprise CRM module: Partner CRM",
     "route": "/partner-crm",
     "core": false
@@ -170,7 +170,7 @@ export const pluginCatalog = [
   {
     "key": "loyalty",
     "name": "Loyalty CRM",
-    "category": "CRM Platform",
+    "category": "CRM & Customer Growth",
     "description": "Enterprise CRM module: Loyalty CRM",
     "route": "/loyalty",
     "core": false
@@ -178,7 +178,7 @@ export const pluginCatalog = [
   {
     "key": "offers_coupons",
     "name": "Offers & Coupons",
-    "category": "CRM Platform",
+    "category": "CRM & Customer Growth",
     "description": "Enterprise CRM module: Offers & Coupons",
     "route": "/offers-coupons",
     "core": false
@@ -186,7 +186,7 @@ export const pluginCatalog = [
   {
     "key": "marketing_automation",
     "name": "Marketing Automation",
-    "category": "CRM Platform",
+    "category": "CRM & Customer Growth",
     "description": "Enterprise CRM module: Marketing Automation",
     "route": "/marketing-automation",
     "core": false
@@ -194,7 +194,7 @@ export const pluginCatalog = [
   {
     "key": "whatsapp_crm",
     "name": "WhatsApp CRM",
-    "category": "CRM Platform",
+    "category": "CRM & Customer Growth",
     "description": "Enterprise CRM module: WhatsApp CRM",
     "route": "/whatsapp-crm",
     "core": false
@@ -202,15 +202,15 @@ export const pluginCatalog = [
   {
     "key": "reputation",
     "name": "Review & Reputation",
-    "category": "CRM Platform",
-    "description": "Enterprise CRM module: Review & Reputation",
+    "category": "CRM & Customer Growth",
+    "description": "CRM reputation insights and service recovery; AI review ingestion, classification and reply publishing are handled by Anaira AI Review Automation.",
     "route": "/reputation",
     "core": false
   },
   {
     "key": "guest_relations",
     "name": "Guest Relations",
-    "category": "CRM Platform",
+    "category": "CRM & Customer Growth",
     "description": "Enterprise CRM module: Guest Relations",
     "route": "/guest-relations",
     "core": false
@@ -218,7 +218,7 @@ export const pluginCatalog = [
   {
     "key": "segmentation",
     "name": "Customer Segmentation",
-    "category": "CRM Platform",
+    "category": "CRM & Customer Growth",
     "description": "Enterprise CRM module: Customer Segmentation",
     "route": "/segmentation",
     "core": false
@@ -226,7 +226,7 @@ export const pluginCatalog = [
   {
     "key": "churn",
     "name": "Churn / At-Risk",
-    "category": "CRM Platform",
+    "category": "CRM & Customer Growth",
     "description": "Enterprise CRM module: Churn / At-Risk",
     "route": "/churn",
     "core": false
@@ -234,7 +234,7 @@ export const pluginCatalog = [
   {
     "key": "vip",
     "name": "VIP Management",
-    "category": "CRM Platform",
+    "category": "CRM & Customer Growth",
     "description": "Enterprise CRM module: VIP Management",
     "route": "/vip",
     "core": false
@@ -242,7 +242,7 @@ export const pluginCatalog = [
   {
     "key": "revenue_management",
     "name": "Revenue Management",
-    "category": "CRM Platform",
+    "category": "CRM & Customer Growth",
     "description": "Enterprise CRM module: Revenue Management",
     "route": "/revenue-management",
     "core": false
@@ -250,7 +250,7 @@ export const pluginCatalog = [
   {
     "key": "upselling",
     "name": "Upselling Engine",
-    "category": "CRM Platform",
+    "category": "CRM & Customer Growth",
     "description": "Enterprise CRM module: Upselling Engine",
     "route": "/upselling",
     "core": false
@@ -258,7 +258,7 @@ export const pluginCatalog = [
   {
     "key": "cross_selling",
     "name": "Cross-Selling Engine",
-    "category": "CRM Platform",
+    "category": "CRM & Customer Growth",
     "description": "Enterprise CRM module: Cross-Selling Engine",
     "route": "/cross-selling",
     "core": false
@@ -266,7 +266,7 @@ export const pluginCatalog = [
   {
     "key": "event_crm",
     "name": "Event CRM",
-    "category": "CRM Platform",
+    "category": "CRM & Customer Growth",
     "description": "Enterprise CRM module: Event CRM",
     "route": "/event-crm",
     "core": false
@@ -274,7 +274,7 @@ export const pluginCatalog = [
   {
     "key": "omnichannel_timeline",
     "name": "Omnichannel Timeline",
-    "category": "CRM Platform",
+    "category": "CRM & Customer Growth",
     "description": "Enterprise CRM module: Omnichannel Timeline",
     "route": "/omnichannel-timeline",
     "core": false
@@ -282,7 +282,7 @@ export const pluginCatalog = [
   {
     "key": "consent_privacy",
     "name": "Consent & Privacy",
-    "category": "CRM Platform",
+    "category": "CRM & Customer Growth",
     "description": "Enterprise CRM module: Consent & Privacy",
     "route": "/consent-privacy",
     "core": false
@@ -290,7 +290,7 @@ export const pluginCatalog = [
   {
     "key": "relationship_manager",
     "name": "Relationship Manager",
-    "category": "CRM Platform",
+    "category": "CRM & Customer Growth",
     "description": "Enterprise CRM module: Relationship Manager",
     "route": "/relationship-manager",
     "core": false
@@ -298,7 +298,7 @@ export const pluginCatalog = [
   {
     "key": "advanced_analytics",
     "name": "Advanced CRM Analytics",
-    "category": "CRM Platform",
+    "category": "CRM & Customer Growth",
     "description": "Enterprise CRM module: Advanced CRM Analytics",
     "route": "/advanced-analytics",
     "core": false
@@ -306,7 +306,7 @@ export const pluginCatalog = [
   {
     "key": "ai_crm",
     "name": "AI CRM",
-    "category": "CRM Platform",
+    "category": "CRM & Customer Growth",
     "description": "Enterprise CRM module: AI CRM",
     "route": "/ai-crm",
     "core": false
@@ -314,7 +314,7 @@ export const pluginCatalog = [
   {
     "key": "revenue_forecasting",
     "name": "Revenue Forecasting",
-    "category": "CRM Platform",
+    "category": "CRM & Customer Growth",
     "description": "Enterprise CRM module: Revenue Forecasting",
     "route": "/revenue-forecasting",
     "core": false
@@ -322,7 +322,7 @@ export const pluginCatalog = [
   {
     "key": "competitor_intelligence",
     "name": "Competitor Rate Intelligence",
-    "category": "CRM Platform",
+    "category": "CRM & Customer Growth",
     "description": "Enterprise CRM module: Competitor Rate Intelligence",
     "route": "/competitor-intelligence",
     "core": false
@@ -330,33 +330,33 @@ export const pluginCatalog = [
   {
     "key": "camping-management",
     "name": "Anaira Camping Management",
-    "category": "Hospitality",
+    "category": "Hotel & Stay",
     "description": "Hotel Management parity for camping, tents, inventory, per-person rates and reservations.",
-    "route": "/hotel-management",
+    "route": "/plugins/camping-management",
     "core": false
   },
   {
     "key": "homestay-management",
     "name": "Anaira Homestay Management",
-    "category": "Hospitality",
+    "category": "Hotel & Stay",
     "description": "Hotel Management parity for homestays, accommodations, inventory, rates and reservations.",
-    "route": "/hotel-management",
+    "route": "/plugins/homestay-management",
     "core": false
   },
   {
     "key": "guest-house-management",
     "name": "Anaira Guest House Management",
-    "category": "Hospitality",
+    "category": "Hotel & Stay",
     "description": "Hotel Management parity for guest houses, accommodations, inventory, rates and reservations.",
-    "route": "/hotel-management",
+    "route": "/plugins/guest-house-management",
     "core": false
   },
   {
     "key": "cottage-management",
     "name": "Anaira Cottage Management",
-    "category": "Hospitality",
+    "category": "Hotel & Stay",
     "description": "Hotel Management parity for cottages, inventory, rates and reservations.",
-    "route": "/hotel-management",
+    "route": "/plugins/cottage-management",
     "core": false
-  },
+  }
 ];

@@ -7,7 +7,8 @@ const primaryKeys={
 };
 
 const tenantColumns={
-  'hotel-management-suite':'restaurant_id','hotel-pms':'restaurant_id','restaurant-reservation':'restaurant_id','food-delivery':'restaurant_id','restaurant-store':'restaurant_id','anaira-pos':'restaurant_id','channel-manager':'restaurant_id'
+  'hotel-management-suite':'restaurant_id','hotel-pms':'restaurant_id','restaurant-reservation':'restaurant_id','food-delivery':'restaurant_id','restaurant-store':'restaurant_id','anaira-pos':'restaurant_id','channel-manager':'restaurant_id',
+  crm:'tenant_id',customer_360:'tenant_id',customer_intelligence:'tenant_id',hotel_guest_crm:'tenant_id',restaurant_crm:'tenant_id',customer_ltv:'tenant_id',lead_management:'tenant_id',followups:'tenant_id',corporate_crm:'tenant_id',partner_crm:'tenant_id',loyalty:'tenant_id',offers_coupons:'tenant_id',marketing_automation:'tenant_id',whatsapp_crm:'tenant_id',reputation:'tenant_id',guest_relations:'tenant_id',segmentation:'tenant_id',churn:'tenant_id',vip:'tenant_id',revenue_management:'tenant_id',upselling:'tenant_id',cross_selling:'tenant_id',event_crm:'tenant_id',omnichannel_timeline:'tenant_id',consent_privacy:'tenant_id',relationship_manager:'tenant_id',advanced_analytics:'tenant_id',ai_crm:'tenant_id',revenue_forecasting:'tenant_id',competitor_intelligence:'tenant_id','ai-review-system':'tenant_id'
 };
 
 const stringStatusFields={
@@ -29,7 +30,7 @@ const domainActions={
   offers_coupons:[['validate_coupon','Validate Coupon','derive'],['deactivate','Deactivate','update'],['view_redemptions','View Redemptions','navigate']],
   marketing_automation:[['activate_campaign','Activate Campaign','status'],['pause_campaign','Pause Campaign','status'],['run_audience','Run Audience','derive'],['view_attribution','View Attribution','navigate']],
   whatsapp_crm:[['open_conversation','Open Conversation','navigate'],['retry_failed','Retry Failed','derive'],['mark_read','Mark Read','update'],['create_template','Create Template','create']],
-  reputation:[['generate_reply','Generate Reply','provider'],['approve_reply','Approve Reply','update'],['publish_reply','Publish Reply','provider'],['create_recovery','Create Recovery','create']],
+  reputation:[['open_review_automation','Open AI Review Automation','navigate'],['create_recovery','Create Recovery','create']],
   guest_relations:[['assign','Assign','update'],['start_sla','Start SLA','derive'],['escalate','Escalate','notify'],['resolve','Resolve','status'],['create_recovery','Create Recovery','create']],
   segmentation:[['preview_audience','Preview Audience','derive'],['refresh_membership','Refresh Membership','derive'],['activate_campaign','Activate Campaign','derive']],
   churn:[['recompute_churn','Recompute Churn','derive'],['view_factors','View Factors','derive'],['create_retention','Create Retention Action','create']],
@@ -68,7 +69,7 @@ export function getPluginDefinition(pluginKey){
   const primaryKey=primaryKeys[pluginKey]||['id'];
   const tenantColumn=tenantColumns[pluginKey]||((reg.fields||[]).includes('tenant_id')?'tenant_id':((reg.fields||[]).includes('restaurant_id')?'restaurant_id':null));
   const statusField=stringStatusFields[pluginKey]||null;
-  const createFields=pluginKey==='hotel-booking'?[]:(reg.fields||[]).filter(f=>!['id','tenant_id','restaurant_id','created_at','updated_at','status','state'].includes(f));
+  const createFields=(reg.readOnly||pluginKey==='hotel-booking')?[]:(reg.fields||[]).filter(f=>!['id','tenant_id','restaurant_id','created_at','updated_at','status','state'].includes(f));
   return {...reg,settingsSchema,primaryKey,tenantColumn,statusField,actions,createFields,actionNames:actions.map(x=>x.name),label};
 }
 
