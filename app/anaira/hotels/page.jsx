@@ -66,7 +66,7 @@ function HotelFooterGroup({group,items=[],pages=[]}){
   .sort((a,b)=>(Number(a.footer_order)||0)-(Number(b.footer_order)||0))
   .forEach(p=>links.push({key:p.slug,label:p.title,href:p.category==='legal'?`/anaira/hotels/policies/${p.slug}`:`/anaira/hotels/pages/${p.slug}`}));
  if(!links.length)return null;
- return <div className="hotel-pro-footer-group"><b>{group}</b>{links.map((link,index)=><Link key={`${group}:${link.key}:${index}`} href={link.href}>{link.label}</Link>)}</div>;
+ return <div className="hotel-pro-footer-group" data-footer-group={group}><b>{group}</b>{links.map((link,index)=><Link key={`${group}:${link.key}:${index}`} href={link.href}>{link.label}</Link>)}</div>;
 }
 
 function groupStayProperties(rows=[]){
@@ -93,7 +93,7 @@ function groupStayProperties(rows=[]){
 }
 
 export default function Hotels(){
- const [settings,setSettings]=useState(defaults),[banners,setBanners]=useState([]),[destinations,setDestinations]=useState([]),[featuredIds,setFeaturedIds]=useState([]),
+ const [settings,setSettings]=useState(defaults),[banners,setBanners]=useState([]),[destinations,setDestinations]=useState([]),[featuredIds,setFeaturedIds]=useState([]),[isMobileBanner,setIsMobileBanner]=useState(false),
  [q,setQ]=useState(''),[inDate,setInDate]=useState(''),[outDate,setOutDate]=useState(''),[adults,setAdults]=useState(2),[children,setChildren]=useState(0),
  [rows,setRows]=useState([]),[cmsFooterPages,setCmsFooterPages]=useState([]),[loading,setLoading]=useState(false),[msg,setMsg]=useState(''),[bannerIndex,setBannerIndex]=useState(0),[stayType,setStayType]=useState('all'),[sortBy,setSortBy]=useState('recommended'),[propertyQuery,setPropertyQuery]=useState(''),[maxPrice,setMaxPrice]=useState(''),[showSavedOnly,setShowSavedOnly]=useState(false),[savedIds,setSavedIds]=useState([]);
 
@@ -140,7 +140,17 @@ export default function Hotels(){
   }
  }
 
- const bannerSlides=banners.length?banners.map((_,i)=>[0,1,2].map(offset=>banners[(i+offset)%banners.length])):[];
+ // Mobile gets one banner per slide; desktop keeps the existing three-card carousel.
+ useEffect(()=>{
+  const media=window.matchMedia('(max-width: 700px)');
+  const update=()=>setIsMobileBanner(media.matches);
+  update();
+  media.addEventListener?.('change',update);
+  return()=>media.removeEventListener?.('change',update);
+ },[]);
+ const bannerSlides=isMobileBanner
+  ?banners.map((banner)=>[banner])
+  :(banners.length?banners.map((_,i)=>[0,1,2].map(offset=>banners[(i+offset)%banners.length])):[]);
 
  useEffect(()=>{(async()=>{
    const {data:cmsLinks,error:cmsLinksError}=await supabase.from('anaira_hotel_marketplace_pages').select('slug,title,category,footer_group,footer_order,show_in_footer,is_published').order('footer_group').order('footer_order');if(cmsLinksError)console.error('[ANAIRA hotels] Unable to load CMS footer mapping:',cmsLinksError.message);setCmsFooterPages(cmsLinks||[]);
@@ -441,7 +451,15 @@ export default function Hotels(){
 
 
 
-    <style jsx>{`.hotel-pro-footer-legal{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:start;gap:22px;border-top:1px solid rgba(255,255,255,.13);border-bottom:1px solid rgba(255,255,255,.13);padding:25px 0;margin:8px 0}:global(.hotel-pro-footer-legal > .hotel-pro-footer-group){display:grid;grid-template-columns:minmax(0,1fr);align-content:start;justify-items:start;gap:9px;min-width:0}:global(.hotel-pro-footer-legal > .hotel-pro-footer-group > b){display:block;width:100%;color:#D4AF37!important;font:600 14px Georgia,serif;margin:0 0 3px}:global(.hotel-pro-footer-legal > .hotel-pro-footer-group > a){display:block;width:fit-content;max-width:100%;color:#FFFFFF!important;font-size:12px;text-decoration:none;line-height:1.5;white-space:normal}:global(.hotel-pro-footer-legal > .hotel-pro-footer-group > a:hover){color:#D4AF37!important;text-decoration:underline}.hotel-pro-footer-copyright span{display:block;margin-top:5px;color:rgba(255,255,255,.5)}@media(max-width:900px){.hotel-pro-footer-legal{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:620px){.hotel-pro-footer-legal{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}:global(.hotel-pro-footer-legal > .hotel-pro-footer-group:last-child){grid-column:1/-1;grid-template-columns:1fr 1fr}:global(.hotel-pro-footer-legal > .hotel-pro-footer-group:last-child > b){grid-column:1/-1}}.hotel-pro-brand-phones{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}.hotel-pro-brand-phones a{display:inline-flex;align-items:center;gap:6px;color:rgba(255,255,255,.82);font-size:12px;text-decoration:none}.hotel-pro-brand-phones a:hover{color:#e6c98f}.hotel-pro-footer-socials{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.hotel-pro-footer-socials a{display:inline-flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid rgba(255,255,255,.2);border-radius:999px;color:#f4e5c1;background:rgba(255,255,255,.06);text-decoration:none;font-size:12px}.hotel-pro-footer-socials a:hover{background:rgba(199,161,90,.2);border-color:#c7a15a}.hotel-pro-footer-socials svg{flex:0 0 auto}`}</style>
+    <style jsx>{`.hotel-pro-footer-legal{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:start;gap:22px;border-top:1px solid rgba(255,255,255,.13);border-bottom:1px solid rgba(255,255,255,.13);padding:25px 0;margin:8px 0}:global(.hotel-pro-footer-legal > .hotel-pro-footer-group){display:grid;grid-template-columns:minmax(0,1fr);align-content:start;justify-items:start;gap:9px;min-width:0}:global(.hotel-pro-footer-legal > .hotel-pro-footer-group > b){display:block;width:100%;color:#D4AF37!important;font:600 14px Georgia,serif;margin:0 0 3px}:global(.hotel-pro-footer-legal > .hotel-pro-footer-group > a){display:block;width:fit-content;max-width:100%;color:#FFFFFF!important;font-size:12px;text-decoration:none;line-height:1.5;white-space:normal}:global(.hotel-pro-footer-legal > .hotel-pro-footer-group > a:hover){color:#D4AF37!important;text-decoration:underline}.hotel-pro-footer-copyright span{display:block;margin-top:5px;color:rgba(255,255,255,.5)}@media(max-width:900px){.hotel-pro-footer-legal{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:620px){
+ .hotel-pro-footer-legal{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;justify-items:stretch;gap:24px 16px;padding:22px 0}
+ :global(.hotel-pro-footer-legal > .hotel-pro-footer-group){width:100%;min-width:0;justify-items:stretch;align-content:start;text-align:left;gap:10px}
+ :global(.hotel-pro-footer-legal > .hotel-pro-footer-group > b){width:100%;text-align:left;justify-self:stretch;line-height:1.25}
+ :global(.hotel-pro-footer-legal > .hotel-pro-footer-group > a){width:100%;max-width:100%;text-align:left;justify-self:stretch;overflow-wrap:anywhere;line-height:1.45}
+ :global(.hotel-pro-footer-legal > .hotel-pro-footer-group[data-footer-group="Policies"]){grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;row-gap:10px}
+ :global(.hotel-pro-footer-legal > .hotel-pro-footer-group[data-footer-group="Policies"] > b){grid-column:1/-1}
+}
+.hotel-pro-brand-phones{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}.hotel-pro-brand-phones a{display:inline-flex;align-items:center;gap:6px;color:rgba(255,255,255,.82);font-size:12px;text-decoration:none}.hotel-pro-brand-phones a:hover{color:#e6c98f}.hotel-pro-footer-socials{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.hotel-pro-footer-socials a{display:inline-flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid rgba(255,255,255,.2);border-radius:999px;color:#f4e5c1;background:rgba(255,255,255,.06);text-decoration:none;font-size:12px}.hotel-pro-footer-socials a:hover{background:rgba(199,161,90,.2);border-color:#c7a15a}.hotel-pro-footer-socials svg{flex:0 0 auto}`}</style>
 
   {showPropertyForm&&<div className="anaira-property-modal" onMouseDown={e=>{if(e.target===e.currentTarget&&!propertySubmitting)setShowPropertyForm(false);}}>
    <section className="anaira-property-dialog" role="dialog" aria-modal="true" aria-labelledby="anaira-property-title">
