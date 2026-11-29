@@ -38,10 +38,13 @@ const SUPER_GROUPS = [
     ['🍽','Restaurant Marketplace','/store'],['⚙','Restaurant Marketplace Settings','/super-admin/marketplace-settings']
   ]},
   {title:'ANAIRA BOOKING ENGINE',items:[
-    ['▦','Booking Engine Overview','/super-admin/booking-engine'],['📊','Global vs Direct Booking Analytics','/super-admin/booking-analytics'],
+    ['▦','Booking Engine Overview','/super-admin/booking-engine'],
+    ['⚙','Guest Checkout & OTP Settings','/super-admin/booking-engine/guest-otp'],
+    ['📊','Global vs Direct Booking Analytics','/super-admin/booking-analytics'],
     ['✓','Property Marketplace Approval','/super-admin/property-stores'],['🌐','Property Custom Domains','/super-admin/store-domains'],
     ['⌂','All Stays Management','/booking-engine/stays'],['🏕','Camping Booking Engine','/booking-engine/camping'],
-    ['▣','Unified Booking & Payments','/booking-engine'],['▤','All Reservations','/super-admin/all-reservations'],
+    ['▣','Unified Booking & Payments','/booking-engine'],
+    ['▤','All Reservations','/super-admin/all-reservations'],
     ['⇄','Channel / OTA Manager','/channel-manager']
   ]},
   {title:'HOTEL & PROPERTY MANAGEMENT',items:[

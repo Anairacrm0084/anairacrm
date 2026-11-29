@@ -1,0 +1,16 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const root=process.cwd();
+const admin=fs.readFileSync(`${root}/app/super-admin/hotel-marketplace-settings/page.jsx`,'utf8');
+const pub=fs.readFileSync(`${root}/app/anaira/hotels/pages/[slug]/page.jsx`,'utf8');
+const home=fs.readFileSync(`${root}/app/anaira/hotels/page.jsx`,'utf8');
+const migration=fs.readFileSync(`${root}/supabase/migrations/20261129190000_hotel_marketplace_cms_and_customer_backend.sql`,'utf8');
+assert.match(admin,/\['pages','📄 Pages & CMS'\]/);
+assert.match(admin,/anaira_hotel_marketplace_pages/);
+assert.match(pub,/getCmsPage\(slug\)/);
+assert.match(home,/cmsFooterPages/);
+assert.match(migration,/public\.anaira_current_is_super_admin\(\)/);
+assert.match(migration,/anaira_customer_support_tickets/);
+assert.match(migration,/anaira_customer_saved_stays/);
+assert.match(migration,/anaira_customer_travellers/);
+console.log('Marketplace CMS static checks: PASS');

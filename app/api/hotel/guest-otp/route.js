@@ -19,6 +19,16 @@ const getOtpSecret = () => {
   return '';
 };
 
+
+async function otpChannelEnabled(db,channel){
+  const key=channel==='phone'?'guest_phone_otp_enabled':'guest_email_otp_enabled';
+  const {data,error}=await db.from('anaira_platform_settings').select('value').eq('key',key).maybeSingle();
+  if(error)throw error;
+  if(!data)return channel==='phone';
+  const value=data.value?.value??data.value;
+  return value===true;
+}
+
 async function sendEmail(to, otp){
   if(!process.env.RESEND_API_KEY || !process.env.RESEND_FROM) throw new Error('Email OTP provider is not configured. Add RESEND_API_KEY and RESEND_FROM.');
   const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${process.env.RESEND_API_KEY}`,'content-type':'application/json'},body:JSON.stringify({from:process.env.RESEND_FROM,to:[to],subject:'Your Anaira booking verification code',text:`Your Anaira booking verification code is ${otp}. It expires in 10 minutes. Do not share this code.`})});
@@ -48,6 +58,7 @@ export async function POST(req){
     try { db = supabaseAdmin(); } catch (e) {
       return appError('Server Supabase credentials are not configured. Set SUPABASE_SERVICE_ROLE_KEY in the Vercel Production environment and redeploy.', 500);
     }
+    if(!await otpChannelEnabled(db,channel)) return appError(`${channel==='email'?'Email':'Phone'} OTP verification is disabled by the Booking Engine settings.`,403);
     let tenant;
     if(propertyType==='camp'){
       const {data,error}=await db.from('anaira_stay_properties').select('restaurant_id').eq('restaurant_id',tenantId).eq('stay_type','camp').eq('active',true).eq('marketplace_visible',true).maybeSingle();
@@ -62,6 +73,7 @@ export async function POST(req){
       if(error) throw error; tenant=data;
     }
     if(!tenant) return appError(`${propertyType.replace('_',' ')} configuration is not published for guest verification.`,404);
+    if(!await otpChannelEnabled(db,channel)) return appError(`${channel==='email'?'Email':'Phone'} OTP verification is disabled by the Booking Engine settings.`,403);
     const destinationHash=hash(`${channel}:${destination}`);
     const {data:recent}=await db.from('anaira_guest_otp_challenges').select('last_sent_at').eq('tenant_id',tenantId).eq('destination_hash',destinationHash).order('created_at',{ascending:false}).limit(1).maybeSingle();
     if(recent?.last_sent_at && Date.now()-new Date(recent.last_sent_at).getTime()<60000) return appError('Please wait 60 seconds before requesting another OTP.',429);

@@ -3,6 +3,7 @@ import {useEffect,useMemo,useState} from 'react';
 import {useParams} from 'next/navigation';
 import {resolveRestaurantId} from '../../lib/publicProperty';
 import {supabase} from '../../lib/supabase';
+import AnairaExperienceLoader from '../../components/branding/AnairaExperienceLoader';
 
 const TYPE_META={
  hotel:{label:'Hotel',eyebrow:'HOTEL EXPERIENCE',icon:'🏨',stayLabel:'Rooms & Suites',hero:'Stay in comfort, discover more.'},
@@ -127,7 +128,7 @@ export default function HospitalityStorePage({routeBase='/book'}){
    if(error){setMsg(error.message);setBusy(false);return;}const map=new Map((data||[]).map(x=>[String(x.room_type_id),x]));setRooms(cur=>cur.map(r=>{const a=map.get(String(r.id||r.room_type_id));return {...r,available_rooms:a?.available_rooms??0,availability_known:true,room_type_id:r.room_type_id||r.id}}));setBusy(false);scrollToStayOptions();
  }
  function bookingUrl(stayType,roomTypeId,rateId,source,legacyUnitTypeId){const common=`check_in=${encodeURIComponent(form.checkIn||'')}&check_out=${encodeURIComponent(form.checkOut||'')}&adults=${Number(form.adults)||2}&children=${Number(form.children)||0}`;return `${routeBase}/${key}/checkout?stay_type=${encodeURIComponent(stayType)}&room_type=${encodeURIComponent(legacyUnitTypeId||roomTypeId)}&rate_plan=${encodeURIComponent(rateId||'')}&booking_source=${encodeURIComponent(bookingSource)}&${common}`;}
- if(!hotel)return <main className="hp" style={{'--hp-primary':settings?.primary_color||'#17372b','--hp-accent':settings?.accent_color||'#c7a15a','--hp-bg':settings?.background_color||'#f8f5ef','--hp-text':settings?.text_color||'#201912'}}><div className="loading-card">{msg||'Loading hospitality experience…'}</div></main>;
+ if(!hotel){if(msg==='Property not found.')return <main className="hp" style={{'--hp-primary':settings?.primary_color||'#17372b','--hp-accent':settings?.accent_color||'#c7a15a','--hp-bg':settings?.background_color||'#f8f5ef','--hp-text':settings?.text_color||'#201912'}}><div className="loading-card">{msg}</div></main>;return <AnairaExperienceLoader title="Hospitality Experience" subtitle="Preparing your selected property" />;}
  const cover=profile.cover_url||profile.cover_image_url||profile.cover_image||hotel.hms?.marketplace_background_image_url||hotel.hms?.cover_image_url||gallery[0]||'';
  const propertyAddress=[profile.address||hotel.hms?.address,profile.city,profile.state,profile.country||'India'].filter(Boolean).join(', ');
  const googleMapsLink=settings?.google_maps_url||`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(propertyAddress||profile.title||hotel.name||'')}`;

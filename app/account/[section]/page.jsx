@@ -1,0 +1,13 @@
+import Link from 'next/link';
+const sections={
+ profile:['My Profile','Profile details are managed through the account identity flow available to your signed-in account. Do not share passwords or OTPs with support.'],
+ bookings:['My Bookings','Open your reservation list to review booking references and current reservation information.'],
+ wishlist:['Saved Stays & Wishlist','Save and synchronise favourite properties when wishlist functionality is enabled for your account. Browse All Stays to discover properties.'],
+ 'recently-viewed':['Recently Viewed','This area is reserved for recently viewed property history. Availability and prices must always be checked again on the property page.'],
+ travellers:['Manage Travellers','Manage traveller details where the account profile workflow is enabled. Provide accurate guest names and required identification details.'],
+ notifications:['Notifications','Booking and account notifications are sent through the channels enabled for your account and reservation.'],
+ invoices:['Invoices & Receipts','Open a booking confirmation or payment record to access documents where an invoice or receipt has been generated.'],
+ delete:['Account Deletion','To request account deletion or personal-data erasure, email techanaira@gmail.com from your registered contact address. Identity verification and legally required record-retention rules may apply.']
+};
+export async function generateMetadata({params}){const {section}=await params;return {title:`${sections[section]?.[0]||'Account'} | ANAIRA Stays`};}
+export default async function AccountSection({params}){const {section}=await params;const item=sections[section];if(!item)return <main style={{padding:40}}>Account page not found. <Link href="/account">Return to account</Link></main>;return <main style={{minHeight:'100vh',background:'#f6f3ed',padding:'32px 18px',color:'#17372b'}}><article style={{maxWidth:820,margin:'auto',background:'#fff',padding:'clamp(24px,5vw,48px)',borderRadius:18,border:'1px solid #e7dfd2'}}><Link href="/account" style={{color:'#87662f'}}>← My Account</Link><h1 style={{fontFamily:'Georgia',fontSize:40}}>{item[0]}</h1><p style={{lineHeight:1.8,color:'#5f625d'}}>{item[1]}</p><div style={{display:'flex',gap:12,flexWrap:'wrap',marginTop:24}}><Link href="/anaira/bookings" style={{background:'#17372b',color:'#fff',padding:'12px 16px',borderRadius:8,textDecoration:'none'}}>My Bookings</Link><Link href="/anaira/hotels" style={{color:'#87662f',padding:'12px 4px'}}>Browse All Stays →</Link></div><p style={{fontSize:12,color:'#888',marginTop:28}}>Account-specific data and actions require an authenticated account and the relevant enabled backend service.</p></article></main>}

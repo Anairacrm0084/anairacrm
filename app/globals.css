@@ -1406,7 +1406,7 @@ pre {
 /* ANAIRA STAYS — premium, Airbnb-inspired discovery and property storefront refresh */
 .anaira-stays-topbar{height:78px;padding:0 max(24px,calc((100vw - 1440px)/2));display:flex;align-items:center;justify-content:space-between;gap:24px;background:#fff;border-bottom:1px solid #eeeae2;color:#18382b;position:relative;z-index:15}
 .anaira-stays-wordmark{display:flex;align-items:center;gap:10px;text-decoration:none;color:#17372b;font-weight:900;letter-spacing:1.4px;font-size:14px;white-space:nowrap}
-.anaira-stays-wordmark>span:last-child{display:grid;gap:2px}.anaira-stays-wordmark small{font-size:8px;letter-spacing:2px;color:#9a7a3b;font-weight:800}
+.anaira-stays-wordmark>span:last-child{display:grid;gap:3px}.anaira-stays-brand-copy strong{font-size:14px;line-height:1.1;font-weight:900;letter-spacing:1.35px;color:#17372b}.anaira-stays-wordmark small{display:block;font-size:8px;line-height:1.2;letter-spacing:1.8px;color:#9a7a3b;font-weight:800}.anaira-stays-custom-logo{width:48px;height:48px;max-width:48px;object-fit:contain;display:block;flex:0 0 48px}
 .anaira-stays-mark{width:38px;height:38px;display:grid;place-items:center;border-radius:13px;background:#17372b;color:#e6c77a;font:700 22px Georgia,serif}
 .anaira-stays-topbar nav{display:flex;gap:28px}.anaira-stays-topbar nav a,.anaira-host-link{color:#40574c;text-decoration:none;font-size:12px;font-weight:750}.anaira-host-link{display:flex;align-items:center;gap:8px;border:1px solid #e7e2d8;border-radius:999px;padding:11px 16px}.anaira-host-link:hover{border-color:#c7a15a;background:#fbf8f0}
 .hotel-market-full{background:#fff!important;color:#243b30}.hotel-market-full .hotel-pro-hero{padding-top:42px;padding-bottom:52px;background:linear-gradient(135deg,#123b2d,#0c2c21 65%,#4d4329);}

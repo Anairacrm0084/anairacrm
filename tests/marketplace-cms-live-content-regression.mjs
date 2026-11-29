@@ -1,0 +1,17 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const root=process.cwd();
+const pub=fs.readFileSync(`${root}/app/anaira/hotels/pages/[slug]/page.jsx`,'utf8');
+const policies=fs.readFileSync(`${root}/app/anaira/hotels/policies/[slug]/page.jsx`,'utf8');
+const migration=fs.readFileSync(`${root}/supabase/migrations/20261129230000_fix_hotel_marketplace_cms_rls.sql`,'utf8');
+const cmsMigration=fs.readFileSync(`${root}/supabase/migrations/20261129190000_hotel_marketplace_cms_and_customer_backend.sql`,'utf8');
+const settingsMigration=fs.readFileSync(`${root}/supabase/migrations/20261128_anaira_hotel_marketplace_settings_table.sql`,'utf8');
+assert.match(pub,/eq\('is_published',true\)/);
+assert.match(pub,/throw new Error\(`ANAIRA CMS could not load/);
+assert.doesNotMatch(pub,/if\(error\)\{[^}]*return null/s);
+assert.match(policies,/throw new Error\(`ANAIRA CMS could not load/);
+assert.match(migration,/public\.anaira_current_is_super_admin\(\)/);
+assert.match(migration,/for select to anon, authenticated\s+using \(is_published = true\)/);
+assert.match(migration,/for all to authenticated/);
+assert.doesNotMatch(migration,/private\.is_platform_admin/);
+console.log('ANAIRA CMS live-content and RLS regression checks: PASS');

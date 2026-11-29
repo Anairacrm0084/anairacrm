@@ -53,7 +53,7 @@ drop policy if exists anaira_platform_settings_platform_admin_manage on public.a
 create policy anaira_platform_settings_platform_admin_manage
 on public.anaira_platform_settings
 for all to authenticated
-using ((select private.is_platform_admin()))
-with check ((select private.is_platform_admin()));
+using ((select public.anaira_current_is_super_admin()))
+with check ((select public.anaira_current_is_super_admin()));
 
 notify pgrst, 'reload schema';

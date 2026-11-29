@@ -26,7 +26,7 @@ async function fetchMarketplaceRows(type,args){
 const defaults={
  hotel_marketplace_enabled:true,hotel_home_title:'Find a stay that feels like yours.',hotel_home_subtitle:'Thoughtfully selected hotels, homestays, cottages and camps. Discover beautiful places, compare live availability and book directly.',
  hotel_home_show_search:true,hotel_home_show_banners:true,hotel_home_show_destinations:true,hotel_home_show_trust:true,hotel_home_show_footer:true,
- hotel_home_hero_image:'',hotel_home_hero_mobile_image:'',hotel_home_hero_overlay:'0.48',hotel_home_background_media_type:'image',hotel_home_background_image:'',hotel_home_background_video:'',hotel_home_background_mobile_media_type:'image',hotel_home_background_mobile_image:'',hotel_home_background_mobile_video:'',hotel_home_background_overlay:'0',hotel_home_hero_cta:'Explore all stays',hotel_home_hero_cta_url:'#hotels',
+ hotel_home_hero_image:'',hotel_home_hero_mobile_image:'',hotel_home_hero_overlay:'0.48',hotel_home_background_media_type:'image',hotel_home_background_image:'',hotel_home_background_video:'',hotel_home_background_mobile_media_type:'image',hotel_home_background_mobile_image:'',hotel_home_background_mobile_video:'',hotel_home_background_overlay:'0.48',hotel_home_background_overlay_color:'#062a1c',hotel_home_hero_cta:'Explore all stays',hotel_home_hero_cta_url:'#hotels',
  hotel_home_primary_color:'#17372b',hotel_home_accent_color:'#c7a15a',hotel_home_background_color:'#f6f3ed',hotel_home_surface_color:'#ffffff',hotel_home_text_color:'#20362d',
  hotel_home_container_width:1240,hotel_home_card_radius:22,hotel_home_hotel_columns:3,hotel_home_destination_columns:5,
  hotel_home_show_featured:true,hotel_home_show_why:false,hotel_home_show_about:false,hotel_home_show_stats:false,hotel_home_show_workflow:false,hotel_home_show_tech:false,
@@ -40,11 +40,34 @@ const defaults={
  hotel_home_show_why:false,hotel_home_show_about:false,hotel_home_show_stats:false,hotel_home_show_workflow:false,hotel_home_show_tech:false,
  hotel_home_destination_title:'Top destinations',hotel_home_destination_subtitle:'Explore the places guests are discovering across ANAIRA.',
  hotel_home_footer_text:'ANAIRA Hotels — discover stays, compare live availability and book with confidence.',
+ hotel_home_header_logo:'',hotel_home_footer_logo:'',
  anaira_brand_facebook:'',anaira_brand_instagram:'https://instagram.com/anairagraphics',anaira_brand_linkedin:'',
  anaira_brand_phone_primary:'9736500084',anaira_brand_phone_secondary:'9736580084'
 };
 
 function datePlus(days){const d=new Date();d.setDate(d.getDate()+days);return d.toISOString().slice(0,10)}
+
+const HOTEL_FOOTER_MENU=[
+ {group:'Explore',items:[['All Stays','', '/anaira/hotels#hotel-results'],['Destinations','popular-destinations','/anaira/hotels/pages/popular-destinations'],['Experiences','experiences','/anaira/hotels/pages/experiences'],['Special Offers','seasonal-offers','/anaira/hotels/pages/seasonal-offers'],['Travel Guides','travel-guides','/anaira/hotels/pages/travel-guides']]},
+ {group:'Your Account',items:[['My Account','', '/account'],['My Bookings','', '/anaira/bookings'],['Manage Booking','', '/manage-booking'],['Wishlist & Saved Stays','', '/account']]},
+ {group:'For Partners',items:[['List Your Property','list-your-property','/anaira/hotels/pages/list-your-property'],['Become a Partner','become-a-partner','/anaira/hotels/pages/become-a-partner'],['Partner Login','partner-login','/anaira/hotels/pages/partner-login'],['Partner Support','partner-support','/anaira/hotels/pages/partner-support']]},
+ {group:'Help & Support',items:[['Help Centre','help-centre','/anaira/hotels/pages/help-centre'],['Contact Us','contact-us','/anaira/hotels/pages/contact-us'],['FAQs','faq','/anaira/hotels/pages/faq'],['Safety Centre','safety-centre','/anaira/hotels/pages/safety-centre'],['Raise a Ticket','raise-a-ticket','/anaira/hotels/pages/raise-a-ticket']]},
+ {group:'Policies',items:[['Privacy Policy','privacy-policy','/anaira/hotels/policies/privacy-policy'],['Terms & Conditions','terms-and-conditions','/anaira/hotels/policies/terms-and-conditions'],['Booking Policy','booking-policy','/anaira/hotels/policies/booking-policy'],['Cancellation Policy','cancellation-policy','/anaira/hotels/policies/cancellation-policy'],['Refund Policy','refund-policy','/anaira/hotels/policies/refund-policy'],['Payment Policy','payment-policy','/anaira/hotels/policies/payment-policy'],['Check-in & Check-out Policy','check-in-check-out-policy','/anaira/hotels/policies/check-in-check-out-policy'],['Guest & Children Policy','guest-and-children-policy','/anaira/hotels/policies/guest-and-children-policy'],['Property House Rules','property-house-rules','/anaira/hotels/policies/property-house-rules'],['Pet Policy','pet-policy','/anaira/hotels/policies/pet-policy'],['Security Deposit Policy','security-deposit-policy','/anaira/hotels/policies/security-deposit-policy'],['No-show Policy','no-show-policy','/anaira/hotels/policies/no-show-policy'],['Booking Modification Policy','booking-modification-policy','/anaira/hotels/policies/booking-modification-policy'],['Cookie Policy','cookies-policy','/anaira/hotels/policies/cookies-policy'],['Offers & Coupon Terms','offers-and-coupons-terms','/anaira/hotels/policies/offers-and-coupons-terms'],['Grievance Redressal','grievance-redressal','/anaira/hotels/policies/grievance-redressal']]}
+];
+
+function HotelFooterGroup({group,items=[],pages=[]}){
+ const used=new Set(items.map(x=>x[1]).filter(Boolean));
+ const links=items.flatMap(([label,slug,fallbackHref])=>{
+  const cms=slug?pages.find(p=>p.slug===slug):null;
+  if(cms&&(!cms.is_published||!cms.show_in_footer))return [];
+  return [{key:slug||fallbackHref,label:cms?.title||label,href:slug==='list-your-property'?'/anaira/hotels?open=property-form':cms?(cms.category==='legal'?`/anaira/hotels/policies/${cms.slug}`:`/anaira/hotels/pages/${cms.slug}`):fallbackHref}];
+ });
+ pages.filter(p=>p.footer_group===group&&p.is_published&&p.show_in_footer&&!used.has(p.slug))
+  .sort((a,b)=>(Number(a.footer_order)||0)-(Number(b.footer_order)||0))
+  .forEach(p=>links.push({key:p.slug,label:p.title,href:p.category==='legal'?`/anaira/hotels/policies/${p.slug}`:`/anaira/hotels/pages/${p.slug}`}));
+ if(!links.length)return null;
+ return <div className="hotel-pro-footer-group"><b>{group}</b>{links.map((link,index)=><Link key={`${group}:${link.key}:${index}`} href={link.href}>{link.label}</Link>)}</div>;
+}
 
 function groupStayProperties(rows=[]){
  const grouped=new Map();
@@ -72,7 +95,7 @@ function groupStayProperties(rows=[]){
 export default function Hotels(){
  const [settings,setSettings]=useState(defaults),[banners,setBanners]=useState([]),[destinations,setDestinations]=useState([]),[featuredIds,setFeaturedIds]=useState([]),
  [q,setQ]=useState(''),[inDate,setInDate]=useState(''),[outDate,setOutDate]=useState(''),[adults,setAdults]=useState(2),[children,setChildren]=useState(0),
- [rows,setRows]=useState([]),[loading,setLoading]=useState(false),[msg,setMsg]=useState(''),[bannerIndex,setBannerIndex]=useState(0),[stayType,setStayType]=useState('all'),[sortBy,setSortBy]=useState('recommended'),[propertyQuery,setPropertyQuery]=useState(''),[maxPrice,setMaxPrice]=useState(''),[showSavedOnly,setShowSavedOnly]=useState(false),[savedIds,setSavedIds]=useState([]);
+ [rows,setRows]=useState([]),[cmsFooterPages,setCmsFooterPages]=useState([]),[loading,setLoading]=useState(false),[msg,setMsg]=useState(''),[bannerIndex,setBannerIndex]=useState(0),[stayType,setStayType]=useState('all'),[sortBy,setSortBy]=useState('recommended'),[propertyQuery,setPropertyQuery]=useState(''),[maxPrice,setMaxPrice]=useState(''),[showSavedOnly,setShowSavedOnly]=useState(false),[savedIds,setSavedIds]=useState([]);
 
  const [showPropertyForm,setShowPropertyForm]=useState(false);
  const [propertySubmitting,setPropertySubmitting]=useState(false);
@@ -120,6 +143,7 @@ export default function Hotels(){
  const bannerSlides=banners.length?banners.map((_,i)=>[0,1,2].map(offset=>banners[(i+offset)%banners.length])):[];
 
  useEffect(()=>{(async()=>{
+   const {data:cmsLinks,error:cmsLinksError}=await supabase.from('anaira_hotel_marketplace_pages').select('slug,title,category,footer_group,footer_order,show_in_footer,is_published').order('footer_group').order('footer_order');if(cmsLinksError)console.error('[ANAIRA hotels] Unable to load CMS footer mapping:',cmsLinksError.message);setCmsFooterPages(cmsLinks||[]);
    const params=typeof window!=='undefined'?new URLSearchParams(window.location.search):null;
    const destinationParam=params?.get('destination')||'';
    const requestedParam=params?.get('stay_type')||'all';
@@ -154,6 +178,8 @@ export default function Hotels(){
  })()},[]);
 
  useEffect(()=>{try{const saved=JSON.parse(localStorage.getItem('anaira_hotel_saved_properties')||'[]');setSavedIds(Array.isArray(saved)?saved:[])}catch{setSavedIds([])}},[]);
+ useEffect(()=>{if(typeof window==='undefined')return;const params=new URLSearchParams(window.location.search);if(params.get('open')==='property-form'){setShowPropertyForm(true);setPropertySuccess('');setPropertyError('');setPropertyEmailSent(null);}},[]);
+ useEffect(()=>{if(typeof window==='undefined'||window.location.hash!=='#hotel-results')return;const timer=window.setTimeout(()=>document.getElementById('hotel-results')?.scrollIntoView({behavior:'smooth',block:'start'}),250);return()=>window.clearTimeout(timer)},[]);
  function toggleSaved(id){setSavedIds(current=>{const next=current.includes(id)?current.filter(x=>x!==id):[...current,id];try{localStorage.setItem('anaira_hotel_saved_properties',JSON.stringify(next))}catch{}return next})}
 
  useEffect(()=>{
@@ -207,7 +233,7 @@ export default function Hotels(){
  }); const featuredRows=filteredRows.filter(x=>featuredIds.includes(String(x.restaurant_id||x.property_id||x.id)));
 
  return <main className="hotel-market-pro hotel-market-full" style={css}>
-  <header className="anaira-stays-topbar"><Link href="/anaira/hotels" className="anaira-stays-wordmark"><span className="anaira-stays-mark">A</span><span>ANAIRA <small>STAYS & EXPERIENCES</small></span></Link><nav><a href="#hotel-results">Explore stays</a><a href="#destinations">Destinations</a><a href="https://graphics.anairapos.in">About ANAIRA</a></nav><button type="button" className="anaira-host-link" onClick={()=>{setShowPropertyForm(true);setPropertySuccess('');setPropertyError('');setPropertyEmailSent(null);}}>List your property <ArrowRight size={14}/></button></header>
+  <header className="anaira-stays-topbar"><Link href="/anaira/hotels" className="anaira-stays-wordmark" aria-label="ANAIRA Stays home">{settings.hotel_home_header_logo?<img className="anaira-stays-custom-logo" src={settings.hotel_home_header_logo} alt="ANAIRA Stays logo"/>:<span className="anaira-stays-mark">A</span>}<span className="anaira-stays-brand-copy"><strong>ANAIRA</strong><small>STAYS &amp; EXPERIENCES</small></span></Link><nav><a href="#hotel-results">Explore stays</a><a href="#destinations">Destinations</a><a href="https://graphics.anairapos.in">About ANAIRA</a></nav><button type="button" className="anaira-host-link" onClick={()=>{setShowPropertyForm(true);setPropertySuccess('');setPropertyError('');setPropertyEmailSent(null);}}>List your property <ArrowRight size={14}/></button></header>
   <section className="hotel-pro-hero">
    {(settings.hotel_home_background_media_type==='video'&&settings.hotel_home_background_video)||settings.hotel_home_background_image||settings.hotel_home_background_mobile_image||settings.hotel_home_background_mobile_video?
     <div className="hotel-pro-hero-background" aria-hidden="true">
@@ -218,7 +244,7 @@ export default function Hotels(){
         <video className="hotel-pro-bg-video hotel-pro-bg-mobile" src={settings.hotel_home_background_mobile_video} autoPlay muted loop playsInline/>:
         (settings.hotel_home_background_mobile_image||settings.hotel_home_background_image)?
         <img className="hotel-pro-bg-image hotel-pro-bg-mobile" src={settings.hotel_home_background_mobile_image||settings.hotel_home_background_image} alt=""/>:null}
-      <span className="hotel-pro-hero-background-overlay" style={{opacity:Math.max(0,Math.min(1,Number(settings.hotel_home_background_overlay??0)))}}/>
+      <span className="hotel-pro-hero-background-overlay" style={{backgroundColor:settings.hotel_home_background_overlay_color||'#062a1c',opacity:Math.max(0,Math.min(1,Number(settings.hotel_home_background_overlay??0.48)))}}/>
     </div>:null}
    <div className="hotel-pro-hero-grid">
     <div className="hotel-pro-copy">
@@ -398,20 +424,24 @@ export default function Hotels(){
 
   {settings.hotel_home_show_footer!==false&&<footer className="hotel-pro-footer">
     <div className="hotel-pro-footer-brand">
-     <b>ANAIRA HOTELS</b>
+     {settings.hotel_home_footer_logo?<img className="hotel-pro-footer-logo" src={settings.hotel_home_footer_logo} alt="ANAIRA Stays"/>:<b>ANAIRA HOTELS</b>}
      <strong>Anaira Graphics &amp; Digital Solution</strong>
      <small>Hospitality technology &amp; digital solutions · Est. 2013</small>
      <div className="hotel-pro-brand-phones"><a href={`tel:${String(settings.anaira_brand_phone_primary||'9736500084').replace(/[^+0-9]/g,'')}`}><Phone size={13}/>{settings.anaira_brand_phone_primary||'9736500084'}</a><a href={`tel:${String(settings.anaira_brand_phone_secondary||'9736580084').replace(/[^+0-9]/g,'')}`}><Phone size={13}/>{settings.anaira_brand_phone_secondary||'9736580084'}</a></div>
     </div>
     <span>{settings.hotel_home_footer_text}</span>
     <div className="hotel-pro-footer-socials" aria-label="ANAIRA Graphics social media">{[["Facebook",settings.anaira_brand_facebook,Facebook],["Instagram",settings.anaira_brand_instagram,Instagram],["LinkedIn",settings.anaira_brand_linkedin,Linkedin]].map(([label,url,Icon])=>{const href=String(url||'').trim();return href?<a key={label} href={/^https?:\/\//i.test(href)?href:`https://${href}`} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}><Icon size={19}/><span>{label}</span></a>:null})}</div>
-    <a href="https://graphics.anairapos.in" target="_blank" rel="noopener noreferrer">About ANAIRA <ArrowRight size={13}/></a>
-    <div className="hotel-pro-footer-copyright">© {new Date().getFullYear()} Anaira Graphics &amp; Digital Solution. All rights reserved.</div>
+    <div className="hotel-pro-footer-legal" aria-label="ANAIRA Stays information and policies">
+     {HOTEL_FOOTER_MENU.map(section=><HotelFooterGroup key={section.group} group={section.group} items={section.items} pages={cmsFooterPages}/>)}
+     {Array.from(new Set(cmsFooterPages.map(p=>p.footer_group).filter(Boolean))).filter(group=>!HOTEL_FOOTER_MENU.some(section=>section.group===group)).map(group=><HotelFooterGroup key={group} group={group} pages={cmsFooterPages}/>)}
+    </div>
+    <a href="https://graphics.anairapos.in" target="_blank" rel="noopener noreferrer">About ANAIRA Graphics <ArrowRight size={13}/></a>
+    <div className="hotel-pro-footer-copyright">© {new Date().getFullYear()} Anaira Graphics &amp; Digital Solution. All rights reserved. <span>ANAIRA Stays is a hospitality marketplace and booking technology platform.</span></div>
    </footer>}
 
 
 
-    <style jsx>{`.hotel-pro-brand-phones{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}.hotel-pro-brand-phones a{display:inline-flex;align-items:center;gap:6px;color:rgba(255,255,255,.82);font-size:12px;text-decoration:none}.hotel-pro-brand-phones a:hover{color:#e6c98f}.hotel-pro-footer-socials{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.hotel-pro-footer-socials a{display:inline-flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid rgba(255,255,255,.2);border-radius:999px;color:#f4e5c1;background:rgba(255,255,255,.06);text-decoration:none;font-size:12px}.hotel-pro-footer-socials a:hover{background:rgba(199,161,90,.2);border-color:#c7a15a}.hotel-pro-footer-socials svg{flex:0 0 auto}`}</style>
+    <style jsx>{`.hotel-pro-footer-legal{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:start;gap:22px;border-top:1px solid rgba(255,255,255,.13);border-bottom:1px solid rgba(255,255,255,.13);padding:25px 0;margin:8px 0}:global(.hotel-pro-footer-legal > .hotel-pro-footer-group){display:grid;grid-template-columns:minmax(0,1fr);align-content:start;justify-items:start;gap:9px;min-width:0}:global(.hotel-pro-footer-legal > .hotel-pro-footer-group > b){display:block;width:100%;color:#D4AF37!important;font:600 14px Georgia,serif;margin:0 0 3px}:global(.hotel-pro-footer-legal > .hotel-pro-footer-group > a){display:block;width:fit-content;max-width:100%;color:#FFFFFF!important;font-size:12px;text-decoration:none;line-height:1.5;white-space:normal}:global(.hotel-pro-footer-legal > .hotel-pro-footer-group > a:hover){color:#D4AF37!important;text-decoration:underline}.hotel-pro-footer-copyright span{display:block;margin-top:5px;color:rgba(255,255,255,.5)}@media(max-width:900px){.hotel-pro-footer-legal{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:620px){.hotel-pro-footer-legal{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}:global(.hotel-pro-footer-legal > .hotel-pro-footer-group:last-child){grid-column:1/-1;grid-template-columns:1fr 1fr}:global(.hotel-pro-footer-legal > .hotel-pro-footer-group:last-child > b){grid-column:1/-1}}.hotel-pro-brand-phones{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}.hotel-pro-brand-phones a{display:inline-flex;align-items:center;gap:6px;color:rgba(255,255,255,.82);font-size:12px;text-decoration:none}.hotel-pro-brand-phones a:hover{color:#e6c98f}.hotel-pro-footer-socials{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.hotel-pro-footer-socials a{display:inline-flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid rgba(255,255,255,.2);border-radius:999px;color:#f4e5c1;background:rgba(255,255,255,.06);text-decoration:none;font-size:12px}.hotel-pro-footer-socials a:hover{background:rgba(199,161,90,.2);border-color:#c7a15a}.hotel-pro-footer-socials svg{flex:0 0 auto}`}</style>
 
   {showPropertyForm&&<div className="anaira-property-modal" onMouseDown={e=>{if(e.target===e.currentTarget&&!propertySubmitting)setShowPropertyForm(false);}}>
    <section className="anaira-property-dialog" role="dialog" aria-modal="true" aria-labelledby="anaira-property-title">
@@ -632,8 +662,8 @@ export default function Hotels(){
  .hotel-pro-tech{padding:25px 20px;border-radius:16px}
  .hotel-pro-tech-pills{grid-template-columns:1fr}
 }
-.hotel-pro-footer{position:relative;left:50%;width:100vw;max-width:100vw;transform:translateX(-50%);box-sizing:border-box;min-height:76px;margin:48px 0 0;padding:18px clamp(20px,5vw,80px);display:grid;grid-template-columns:minmax(210px,1fr) minmax(220px,1.25fr) minmax(210px,1fr) auto;align-items:center;gap:22px;background:linear-gradient(120deg,#0d2d22,#173b2d);border-top:1px solid rgba(199,161,90,.38);color:#fff}
-.hotel-pro-footer-brand{display:flex;flex-direction:column;gap:4px;min-width:0}
+.hotel-pro-footer{position:relative;left:50%;width:100vw;max-width:100vw;transform:translateX(-50%);box-sizing:border-box;min-height:76px;margin:48px 0 0;padding:18px clamp(20px,5vw,80px);display:grid;grid-template-columns:minmax(210px,1fr) minmax(220px,1.25fr) minmax(210px,1fr) auto;align-items:center;gap:22px;background:linear-gradient(120deg,#061a13 0%,#0a241a 52%,#0d2b1f 100%);border-top:1px solid rgba(212,175,55,.42);color:#fff}
+.hotel-pro-footer-brand{display:flex;flex-direction:column;gap:4px;min-width:0}.anaira-stays-custom-logo{display:block;width:auto;max-width:230px;max-height:54px;object-fit:contain}.hotel-pro-footer-logo{display:block;width:auto;max-width:190px;max-height:58px;object-fit:contain;margin-bottom:5px}
 .hotel-pro-footer-brand>b{font-size:11px;letter-spacing:1.8px;color:#e0bd68}
 .hotel-pro-footer-brand>strong{font-size:12px;line-height:1.35;color:#fff;font-weight:800}
 .hotel-pro-footer-brand>small{font-size:9px;line-height:1.4;color:rgba(255,255,255,.62)}.hotel-pro-brand-phones{display:flex;flex-wrap:wrap;gap:9px;margin-top:8px}.hotel-pro-brand-phones a{display:inline-flex;align-items:center;gap:5px;color:rgba(255,255,255,.8);font-size:10px;text-decoration:none}.hotel-pro-footer-socials{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}.hotel-pro-footer-socials a{display:inline-flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid rgba(255,255,255,.2);border-radius:999px;color:#f4e5c1;background:rgba(255,255,255,.06);text-decoration:none;font-size:10px}.hotel-pro-footer-socials a:hover{background:rgba(199,161,90,.2);border-color:#c7a15a}
@@ -647,7 +677,7 @@ export default function Hotels(){
  .hotel-pro-hero{position:relative!important;isolation:isolate;overflow:hidden;background:#102d22!important}
  .hotel-pro-hero-background{position:absolute!important;inset:0!important;z-index:0!important;display:block!important;overflow:hidden}
  .hotel-pro-hero-background .hotel-pro-bg-image,.hotel-pro-hero-background .hotel-pro-bg-video{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important}
- .hotel-pro-hero-background-overlay{position:absolute!important;inset:0!important;z-index:1!important;background:linear-gradient(90deg,rgba(5,29,21,.82),rgba(5,29,21,.48) 58%,rgba(5,29,21,.34))!important;pointer-events:none}
+ .hotel-pro-hero-background-overlay{position:absolute!important;inset:0!important;z-index:1!important;pointer-events:none!important}
  .hotel-pro-hero-grid{position:relative!important;z-index:2!important}
  .hotel-pro-copy h1{color:#fff!important;text-shadow:0 2px 18px rgba(0,0,0,.22)}
  .hotel-pro-copy>p{color:rgba(255,255,255,.94)!important}
@@ -658,7 +688,6 @@ export default function Hotels(){
   .hotel-pro-hero{min-height:0!important;padding:28px 16px 30px!important}
   .hotel-pro-bg-desktop{display:none!important}.hotel-pro-bg-mobile{display:block!important}
   .hotel-pro-hero-background .hotel-pro-bg-image,.hotel-pro-hero-background .hotel-pro-bg-video{object-position:center center!important}
-  .hotel-pro-hero-background-overlay{background:linear-gradient(180deg,rgba(5,29,21,.70),rgba(5,29,21,.60) 55%,rgba(5,29,21,.76))!important}
   .hotel-pro-hero-grid{width:100%!important;max-width:100%!important;margin:12px auto 0!important;gap:0!important}
   .hotel-pro-copy{width:100%!important;max-width:100%!important}
   .hotel-pro-copy h1{display:block!important;visibility:visible!important;opacity:1!important;color:#fff!important;font-size:clamp(34px,9vw,48px)!important;line-height:1.08!important;margin:16px 0 12px!important}
