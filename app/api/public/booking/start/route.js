@@ -26,6 +26,44 @@ async function verifiedChallenge(db,id,tenant,channel,destination){
  if(error)throw error;
  return !!data?.verified_at&&new Date(data.verified_at).getTime()>=Date.now()-30*60*1000&&new Date(data.expires_at).getTime()>Date.now();
 }
+
+async function deliverPropertyBookingEmails(db,tenantId,entityType,entityId){
+ if(!entityId)return {status:'not_found',sent:0};
+ const apiKey=process.env.RESEND_API_KEY,from=process.env.RESEND_FROM||process.env.SEO_REPORT_FROM;
+ if(!apiKey||!from)return {status:'provider_not_configured',sent:0};
+ const {data:jobs,error}=await db.from('anaira_notification_queue').select('id,recipient,subject,body,payload,attempts,max_attempts')
+  .eq('restaurant_id',tenantId).eq('channel','email').eq('template_key','new_hospitality_booking')
+  .eq('status','queued').contains('payload',{source_entity_type:entityType,source_entity_id:entityId}).limit(20);
+ if(error)throw error;
+ let sent=0,failed=0;
+ for(const job of jobs||[]){
+  const {data:claim,error:claimError}=await db.from('anaira_notification_queue')
+   .update({status:'processing',attempts:Number(job.attempts||0)+1,updated_at:new Date().toISOString()})
+   .eq('id',job.id).eq('status','queued').select('id').maybeSingle();
+  if(claimError)throw claimError;
+  if(!claim)continue;
+  try{
+   const response=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${apiKey}`,'Content-Type':'application/json'},body:JSON.stringify({from,to:[job.recipient],subject:job.subject||'New booking received — ANAIRA Stays',text:job.body||'A new booking has been received for your property.'})});
+   const result=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(result.message||'Resend rejected booking email');
+   await db.from('anaira_notification_queue').update({status:'sent',provider:'resend',provider_message_id:result.id||null,sent_at:new Date().toISOString(),last_error:null,updated_at:new Date().toISOString()}).eq('id',job.id);
+   sent++;
+  }catch(error){
+   const attempt=Number(job.attempts||0)+1;
+   const exhausted=attempt>=Number(job.max_attempts||3);
+   const retryAt=new Date(Date.now()+Math.min(3600000,60000*(2**attempt))).toISOString();
+   await db.from('anaira_notification_queue').update({
+    status:exhausted?'failed':'queued',
+    scheduled_at:retryAt,
+    last_error:String(error?.message||'Email delivery failed').slice(0,1000),
+    updated_at:new Date().toISOString()
+   }).eq('id',job.id);
+   failed++;
+  }
+ }
+ return {status:failed?'partial':(sent?'sent':'no_recipients'),sent,failed};
+}
+
 async function createTrustedChallenge(db,tenant,channel,destination){
  const now=new Date().toISOString();
  const {data,error}=await db.from('anaira_guest_otp_challenges').insert({
@@ -71,6 +109,21 @@ export async function POST(req){
     const {data,error}=await db.rpc(rpc,args);
     if(error) throw error;
     const result=Array.isArray(data)?data[0]:data;
-    return NextResponse.json({...result,verification_id:verificationId,verification_channel:verificationChannel});
+    // The database booking trigger creates per-admin/manager in-app alerts and email queue rows.
+    // Dispatch the matching property's email rows now, after the booking RPC transaction commits.
+    let notificationDelivery={status:'queued',sent:0};
+    try{
+      let entityType=type==='hotel'?'hms_reservations':type==='camp'?'camp_reservations':'anaira_stay_reservations';
+      let entityId=result?.reservation_id||null;
+      if(type==='hotel'&&result?.booking_id){
+        const {data:hms}=await db.from('hms_reservations').select('id').eq('booking_engine_reservation_id',result.booking_id).limit(1).maybeSingle();
+        entityId=hms?.id||null;
+      }
+      const notificationTenantId=(type==='homestay'||type==='guest_house'||type==='cottage')?(b.restaurant_id||b.property_id):b.property_id;      notificationDelivery=await deliverPropertyBookingEmails(db,notificationTenantId,entityType,entityId);
+    }catch(notificationError){
+      console.error('[ANAIRA booking notifications] Email dispatch failed:',notificationError?.message||notificationError);
+      notificationDelivery={status:'dispatch_failed',sent:0};
+    }
+    return NextResponse.json({...result,verification_id:verificationId,verification_channel:verificationChannel,notification_delivery:notificationDelivery});
   }catch(e){return NextResponse.json({ok:false,error:e?.message||'Booking creation failed'},{status:400})}
 }

@@ -292,7 +292,7 @@ export default function Hotels(){
     <div className="hotel-destination-grid">
      {destinations.map(d=><button className="hotel-destination-card" key={d.id} onClick={()=>chooseDestination(d.name)}>
       <picture>{d.mobile_image_url&&<source media="(max-width:760px)" srcSet={d.mobile_image_url}/>}<img src={d.image_url} alt={d.name}/></picture>
-      <div className="hotel-destination-overlay"><small>ANAIRA DESTINATION</small><strong>{d.name}</strong><span>{d.subtitle||'Discover stays'}</span><em>{stayType==='camp'?'Explore camps':(d.cta_label||'Explore hotels')} <ArrowRight size={14}/></em></div>
+      <div className="hotel-destination-overlay"><strong>{d.name}</strong>{d.subtitle&&<span>{d.subtitle}</span>}</div>
      </button>)}
     </div>
    </section>}
@@ -344,7 +344,7 @@ export default function Hotels(){
         {b.media_type==='video'&&b.video_url?<video className="hotel-pro-banner-media hotel-pro-banner-desktop" src={b.video_url} autoPlay muted loop playsInline/>:<img className="hotel-pro-banner-media hotel-pro-banner-desktop" src={b.image_url} alt={b.title||''}/>}
         {b.mobile_media_type==='video'&&b.mobile_video_url?<video className="hotel-pro-banner-media hotel-pro-banner-mobile" src={b.mobile_video_url} autoPlay muted loop playsInline/>:<img className="hotel-pro-banner-media hotel-pro-banner-mobile" src={b.mobile_image_url||b.image_url} alt={b.title||''}/>}
         <span className="hotel-pro-banner-shade"/>
-        <div className="hotel-pro-banner-content"><small>{b.subtitle||'ANAIRA Hotels'}</small><b>{b.title}</b>{b.cta_label&&<span>{b.cta_label}<ChevronRight size={14}/></span>}</div>
+        <div className="hotel-pro-banner-content"><b>{b.title}</b></div>
        </a>)}
       </div>)}
      </div>
@@ -761,3 +761,10 @@ button.anaira-host-link{border:0}
 
  </main>
 }
+
+<style jsx>{`
+.hotel-destination-overlay{display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+.hotel-destination-overlay strong{font-size:clamp(24px,3vw,42px);line-height:1.08}
+.hotel-destination-overlay em,.hotel-destination-overlay small{display:none!important}
+.hotel-pro-banner-content small,.hotel-pro-banner-content>span{display:none!important}
+`}</style>

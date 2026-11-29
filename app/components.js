@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { supabase } from '../lib/supabase';
 
@@ -234,6 +234,131 @@ function hospitalityMetaForSidebar(type){
 function stripStaticHospitalityItems(group){
   const blocked=['/hotel-management','/hotel-management/setup','/hotel-management/room-types','/hotel-management/rooms','/hotel-management/rates','/hotel-management/inventory','/booking','/booking-engine','/pms','/housekeeping','/store-builder'];
   return {...group,items:group.items.filter(x=>!blocked.includes(String(x[2]||'').split('?')[0]))};
+}
+
+
+function BookingNotificationCenter({userId}) {
+  const [items,setItems]=useState([]);
+  const [open,setOpen]=useState(false);
+  const [soundEnabled,setSoundEnabled]=useState(false);
+  const [desktopEnabled,setDesktopEnabled]=useState(false);
+  const audioRef=useRef(null);
+  const soundRef=useRef(false);
+  const desktopRef=useRef(false);
+
+  const playTone=()=>{
+    try{
+      const AudioCtx=window.AudioContext||window.webkitAudioContext;
+      if(!AudioCtx)return;
+      if(!audioRef.current)audioRef.current=new AudioCtx();
+      const ctx=audioRef.current;
+      if(ctx.state==='suspended')void ctx.resume();
+      const osc=ctx.createOscillator(),gain=ctx.createGain();
+      osc.type='sine';osc.frequency.setValueAtTime(880,ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(660,ctx.currentTime+0.18);
+      gain.gain.setValueAtTime(0.0001,ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.16,ctx.currentTime+0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+0.28);
+      osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+0.3);
+    }catch{}
+  };
+
+  const notifyNew=(row)=>{
+    setItems(prev=>[row,...prev.filter(x=>x.id!==row.id)].slice(0,30));
+    if(soundRef.current)playTone();
+    if(desktopRef.current&&'Notification'in window&&Notification.permission==='granted'){
+      try{new Notification(row.title||'New booking received',{body:row.body||'A new booking has arrived.'});}catch{}
+    }
+  };
+
+  useEffect(()=>{
+    if(!supabase||!userId)return;
+    let alive=true;
+    const load=async()=>{
+      const {data,error}=await supabase.from('crm_notifications')
+        .select('id,notification_type,title,body,severity,read_at,action_url,created_at,metadata')
+        .eq('user_id',userId).order('created_at',{ascending:false}).limit(30);
+      if(alive&&!error)setItems(data||[]);
+    };
+    void load();
+    const channel=supabase.channel(`booking-notifications-${userId}`)
+      .on('postgres_changes',{event:'INSERT',schema:'public',table:'crm_notifications',filter:`user_id=eq.${userId}`},payload=>{
+        if(alive&&payload?.new)notifyNew(payload.new);
+      }).subscribe();
+    return()=>{alive=false;supabase.removeChannel(channel);};
+  },[userId]);
+
+  const unread=items.filter(x=>!x.read_at).length;
+  const markRead=async(row)=>{
+    if(!row?.id||row.read_at)return;
+    const stamp=new Date().toISOString();
+    const {error}=await supabase.from('crm_notifications').update({read_at:stamp}).eq('id',row.id).eq('user_id',userId);
+    if(!error)setItems(prev=>prev.map(x=>x.id===row.id?{...x,read_at:stamp}:x));
+  };
+  const markAllRead=async()=>{
+    const stamp=new Date().toISOString();
+    const {error}=await supabase.from('crm_notifications').update({read_at:stamp}).eq('user_id',userId).is('read_at',null);
+    if(!error)setItems(prev=>prev.map(x=>({...x,read_at:x.read_at||stamp})));
+  };
+  useEffect(()=>{
+    if(!userId||typeof window==='undefined')return;
+    const soundKey=`anaira-booking-sound:${userId}`;
+    const desktopKey=`anaira-booking-desktop-alerts:${userId}`;
+    const soundOn=window.localStorage.getItem(soundKey)==='true';
+    const desktopOn=window.localStorage.getItem(desktopKey)==='true'&&('Notification' in window)&&Notification.permission==='granted';
+    soundRef.current=soundOn;desktopRef.current=desktopOn;
+    setSoundEnabled(soundOn);setDesktopEnabled(desktopOn);
+  },[userId]);
+
+  const toggleSound=()=>{
+    const enabled=!soundRef.current;
+    soundRef.current=enabled;setSoundEnabled(enabled);
+    try{window.localStorage.setItem(`anaira-booking-sound:${userId}`,String(enabled));}catch{}
+    if(enabled)playTone();
+  };
+  const toggleDesktop=async()=>{
+    if(!('Notification'in window))return;
+    let permission=Notification.permission;
+    if(permission!=='granted'&&permission!=='denied')permission=await Notification.requestPermission();
+    const enabled=!desktopRef.current&&permission==='granted';
+    desktopRef.current=enabled;setDesktopEnabled(enabled);
+    try{window.localStorage.setItem(`anaira-booking-desktop-alerts:${userId}`,String(enabled));}catch{}
+  };
+
+  return <div className="anaira-booking-notice">
+    <button type="button" className="anaira-booking-notice-trigger" aria-label={`Booking notifications, ${unread} unread`} aria-expanded={open} onClick={()=>setOpen(v=>!v)}>
+      <span aria-hidden="true">🔔</span>{unread>0&&<i>{unread>99?'99+':unread}</i>}
+    </button>
+    {open&&<section className="anaira-booking-notice-panel" aria-label="Booking notifications">
+      <header><div><b>Booking notifications</b><small>{unread} unread</small></div><button type="button" onClick={()=>setOpen(false)} aria-label="Close notifications">×</button></header>
+      <div className="anaira-booking-notice-tools">
+        <button type="button" onClick={toggleSound}>{soundEnabled?'✓ Sound on · Turn off':'Enable sound'}</button>
+        <button type="button" onClick={toggleDesktop}>{desktopEnabled?'✓ Browser alerts · Turn off':'Browser alerts'}</button>
+        {unread>0&&<button type="button" onClick={markAllRead}>Mark all read</button>}
+      </div>
+      <div className="anaira-booking-notice-list">
+        {!items.length?<p className="anaira-booking-notice-empty">No booking notifications yet.</p>:items.map(row=><a key={row.id} href={row.action_url||'/booking'} onClick={()=>{void markRead(row);setOpen(false);}} className={!row.read_at?'is-unread':''}>
+          <span className="anaira-booking-notice-dot"/><span><b>{row.title||'New booking'}</b><small>{row.body||'A new reservation needs your attention.'}</small><time>{new Date(row.created_at).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})}</time></span>
+        </a>)}
+      </div>
+    </section>}
+    <style jsx>{`
+      .anaira-booking-notice{position:fixed;right:18px;bottom:20px;z-index:1200;font-family:Arial,sans-serif}
+      .anaira-booking-notice-trigger{position:relative;width:54px;height:54px;border:0;border-radius:50%;background:#073b2c;color:#f1c65b;box-shadow:0 5px 22px #0003;font-size:25px;cursor:pointer}
+      .anaira-booking-notice-trigger i{position:absolute;right:-3px;top:-4px;min-width:19px;height:19px;padding:0 4px;border-radius:99px;background:#c73535;color:#fff;font-size:11px;font-style:normal;line-height:19px}
+      .anaira-booking-notice-panel{position:absolute;right:0;bottom:64px;width:min(390px,calc(100vw - 28px));max-height:min(560px,75vh);display:flex;flex-direction:column;background:#fff;color:#163c30;border:1px solid #e8dfcc;border-radius:16px;box-shadow:0 16px 50px #0003;overflow:hidden}
+      .anaira-booking-notice-panel header{display:flex;align-items:center;justify-content:space-between;padding:15px 16px;border-bottom:1px solid #eee7d9}
+      .anaira-booking-notice-panel header div{display:grid;gap:3px}.anaira-booking-notice-panel header small,.anaira-booking-notice-list small,.anaira-booking-notice-list time{color:#777;font-size:11px}
+      .anaira-booking-notice-panel header button{border:0;background:transparent;font-size:24px;cursor:pointer;color:#555}
+      .anaira-booking-notice-tools{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;border-bottom:1px solid #eee7d9}
+      .anaira-booking-notice-tools button{border:1px solid #ded6c6;background:#fbfaf7;color:#234638;border-radius:20px;padding:6px 9px;font-size:11px;cursor:pointer}
+      .anaira-booking-notice-list{overflow:auto}.anaira-booking-notice-list>a{display:flex;gap:10px;padding:13px 15px;color:inherit;text-decoration:none;border-bottom:1px solid #f1eee8}
+      .anaira-booking-notice-list>a.is-unread{background:#fffaf0}.anaira-booking-notice-list>a>span:last-child{display:grid;gap:4px;min-width:0}.anaira-booking-notice-list small{line-height:1.4}.anaira-booking-notice-list time{font-size:10px}
+      .anaira-booking-notice-dot{width:8px;height:8px;flex:none;margin-top:5px;border-radius:50%;background:#d5a83e}
+      .anaira-booking-notice-empty{padding:24px;text-align:center;color:#777;font-size:13px}
+      @media(max-width:600px){.anaira-booking-notice{right:12px;bottom:14px}.anaira-booking-notice-trigger{width:48px;height:48px}}
+    `}</style>
+  </div>;
 }
 
 export function AppShell({children, active}) {
@@ -519,6 +644,7 @@ export function AppShell({children, active}) {
       <nav className="nav">{visibleGroups.map((group,gi)=>{const open=!!openGroups[group.title]; return <div className="nav-group" key={group.title}><button type="button" className={'navtitle navtitle-toggle'+(open?' is-open':'')} aria-expanded={open} onClick={()=>setOpenGroups(prev=>({...prev,[group.title]:!open}))}><span>{group.title}</span><b aria-hidden="true">{open?'⌃':'⌄'}</b></button><div className={'nav-submenu'+(open?' is-open':'')}>{group.items.map(item=><a key={`${item.href}-${item.label}`} href={item.href} className={active===item.href||pathname===item.href?'active':''} onClick={()=>setMobileNavOpen(false)}><i>{item.icon}</i><span>{item.label}</span></a>)}</div></div>})}</nav>
       <button className="logout-btn" onClick={async()=>{await supabase?.auth.signOut();location.href='/login'}}>Sign out</button>
     </aside>
+    {ctx.session&&ctx.restaurantId&&(ctx.role==='admin'||ctx.role==='manager'||['business_admin','property_manager','hotel_manager','manager'].includes(String(ctx.profileKey||'').toLowerCase()))&&<BookingNotificationCenter userId={ctx.session.user.id}/>}
     <main className="main">{children}<footer className="anaira-developer-footer"><div className="anaira-dev-brand"><img src={platformBranding.developer_logo_url||"/assets/anaira-graphics-powered-by.jpg"} alt="Anaira Graphics & Digital Solution"/><div><small>POWERED BY</small><strong>Anaira Graphics & Digital Solution</strong><span>Technology · Graphics · Digital Solutions</span></div></div><div className="anaira-dev-links"><a href="tel:9736500084"><i>☎</i><span>9736500084</span></a><a href="tel:9736580084"><i>☎</i><span>9736580084</span></a><a href="https://graphics.anairapos.in" target="_blank" rel="noreferrer"><i>↗</i><span>graphics.anairapos.in</span></a><a href="https://www.google.com/maps/search/?api=1&query=Anaira+Graphics+%26+Digital+Solution" target="_blank" rel="noreferrer"><i>⌖</i><span>Find us on Google Maps</span></a></div><div className="anaira-dev-copy">© {new Date().getFullYear()} Anaira Graphics & Digital Solution. All rights reserved.</div></footer></main>
   </div>
 }
