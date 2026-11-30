@@ -31,10 +31,28 @@ function HotelBookingCheckout({ routeBase = '/property' }){
  const verifyMode=otpSettings.email_enabled?'email':'phone';
  useEffect(()=>{let alive=true;fetch('/api/public/booking/otp-settings',{cache:'no-store'}).then(r=>r.json()).then(x=>{if(alive&&x?.ok)setOtpSettings({phone_enabled:x.phone_enabled!==false,email_enabled:x.email_enabled===true})}).catch(()=>{});return()=>{alive=false}},[]);
  useEffect(()=>{(async()=>{try{const r=await resolveRestaurantId(key);if(!r)throw new Error('Property not found.');
+  // Resolve omitted stay_type from the published server-side property record.
+  // A camping property must never fall through to the default hotel catalogue.
+  let activeStayType=requestedStayType;
+  if(!search.get('stay_type')){
+    const typeResponse=await fetch(`/api/public/hospitality/property/${encodeURIComponent(r.id)}`,{cache:'no-store'});
+    const typePayload=await typeResponse.json().catch(()=>({}));
+    if(typeResponse.ok&&typePayload?.ok){
+      activeStayType=String(typePayload.property?.hospitality_type||(typePayload.camp?.restaurant_id?'camp':requestedStayType)).toLowerCase();
+    }
+  }
+  // A checkout without a room identifier cannot safely guess between tents.
+  // Return the guest to the property store to select the exact accommodation.
+  if(!search.get('room_type')){
+    const backUrl=`${routeBase}/${encodeURIComponent(key)}?stay_type=${encodeURIComponent(activeStayType)}&booking_source=${encodeURIComponent(search.get('booking_source')||`anaira-${activeStayType}-store`)}#stays`;
+    router.replace(backUrl);
+    setLoading(false);
+    return;
+  }
   // Homestay / guest-house / cottage use the canonical Stay catalogue,
   // but retain the established premium 3-step booking experience below.
-  if(['homestay','guest_house','cottage'].includes(requestedStayType)){
-    const response=await fetch(`/api/public/hospitality/property/${encodeURIComponent(r.id)}?stay_type=${encodeURIComponent(requestedStayType)}`,{cache:'no-store'});
+  if(['homestay','guest_house','cottage'].includes(activeStayType)){
+    const response=await fetch(`/api/public/hospitality/property/${encodeURIComponent(r.id)}?stay_type=${encodeURIComponent(activeStayType)}`,{cache:'no-store'});
     const payload=await response.json().catch(()=>({}));
     if(!response.ok||!payload?.ok) throw new Error(payload?.error||'Published stay property could not be loaded.');
     const stayProperty=payload.stayProperty;
@@ -57,17 +75,17 @@ function HotelBookingCheckout({ routeBase = '/property' }){
       max_adults:selectedRoom.max_adults??selectedRoom.max_guests??2,
       max_children:selectedRoom.max_children??0,max_guests:selectedRoom.max_guests??selectedRoom.max_adults??2,
       base_rate:selectedRoom.base_rate??finalRate.rate??0,pricing_mode:finalRate.pricing_mode||'per_unit',
-      hospitality_type:requestedStayType,image_urls:selectedRoom.image_urls||[],amenities:selectedRoom.amenities||[]};
+      hospitality_type:activeStayType,image_urls:selectedRoom.image_urls||[],amenities:selectedRoom.amenities||[]};
     const normalizedRates=rateRows.filter(x=>String(x.room_type_id)===String(selectedRoom.id)).map(x=>({
-      ...x,room_type_id:selectedRoom.id,hospitality_type:requestedStayType,
+      ...x,room_type_id:selectedRoom.id,hospitality_type:activeStayType,
       board_type:x.code||x.name||'Standard',rate:Number(x.rate||0),pricing_mode:x.pricing_mode||'per_unit',
       extra_adult:Number(x.extra_adult||0),extra_child:Number(x.extra_child||0)
     }));
-    setStayType(requestedStayType);
+    setStayType(activeStayType);
     setBookingMode('canonical_stay');
     setHotel({id:r.id,stay_property_id:stayProperty.id,...payload.property,
       hotel_name:stayProperty.name||payload.property?.hotel_name||r.name,
-      hospitality_type:requestedStayType,hospitality_types:[requestedStayType],
+      hospitality_type:activeStayType,hospitality_types:[activeStayType],
       engine:{},currency:'INR'});
     setRoom(normalizedRoom);setRates(normalizedRates);setRate(normalizedRates.find(x=>String(x.id)===String(finalRate.id))||normalizedRates[0]);
     setLoading(false);
@@ -86,7 +104,7 @@ function HotelBookingCheckout({ routeBase = '/property' }){
  let resolvedRates=rps||[];
  let resolvedBookingMode='hms';
 
- if(requestedStayType==='camp'){
+ if(activeStayType==='camp'){
    const {data:legacyUnits}=await supabase.from('camp_unit_types').select('*').eq('restaurant_id',r.id).eq('active',true);
    const legacyById=(legacyUnits||[]).find(x=>String(x.id)===String(search.get('room_type')));
    const legacy=legacyById||(legacyUnits||[]).find(x=>{
@@ -120,7 +138,7 @@ function HotelBookingCheckout({ routeBase = '/property' }){
  }
  if(!resolvedRoom)throw new Error('Accommodation type is no longer available.');
  const effectiveStayType=resolvedRoom.hospitality_type||requestedStayType||'hotel';if(Array.isArray(biz?.hospitality_types)&&biz.hospitality_types.length&&!biz.hospitality_types.includes(effectiveStayType))throw new Error('This accommodation type is not enabled for this property.');setStayType(effectiveStayType);setBookingMode(resolvedBookingMode);const list=(resolvedRates||[]).filter(x=>(x.hospitality_type||effectiveStayType)===effectiveStayType);if(!list.length)throw new Error(`No active ${effectiveStayType} rate plan is configured for this accommodation.`);const selected=list.find(x=>x.id===search.get('rate_plan'))||list[0];setHotel({id:r.id,...h,engine:eng||{},hospitality_type:effectiveStayType,hospitality_types:Array.isArray(biz?.hospitality_types)&&biz.hospitality_types.length?biz.hospitality_types:[biz?.hospitality_type||effectiveStayType]});setRoom(resolvedRoom);setRates(list);setRate(selected);setLoading(false);
- const {data:ax}=await supabase.from('booking_addons').select('id,name,description,price,addon_type,active').eq('restaurant_id',r.id).eq('active',true).order('name');setAddons(ax||[]);}catch(e){setMsg(e.message);setLoading(false)}})()},[key,search]);
+ const {data:ax}=await supabase.from('booking_addons').select('id,name,description,price,addon_type,active').eq('restaurant_id',r.id).eq('active',true).order('name');setAddons(ax||[]);}catch(e){setMsg(e.message);setLoading(false)}})()},[key,search,router,routeBase]);
   useEffect(()=>{if(!showCompareModal)return;const previousOverflow=document.body.style.overflow;const onKeyDown=e=>{if(e.key==='Escape')setShowCompareModal(false)};document.body.style.overflow='hidden';document.addEventListener('keydown',onKeyDown);return()=>{document.body.style.overflow=previousOverflow;document.removeEventListener('keydown',onKeyDown)}},[showCompareModal]);
  useEffect(()=>{setPhoneOtp({id:'',destination:'',sent:false,token:'',verified:false});setEmailOtp({id:'',destination:'',sent:false,token:'',verified:false});},[]);
  function updateGuestContact(field,value){
