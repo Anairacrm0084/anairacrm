@@ -49,6 +49,47 @@ function HotelBookingCheckout({ routeBase = '/property' }){
     setLoading(false);
     return;
   }
+  // Camping uses the same protected HMS room/rate catalogue as hotels.
+  // Read it through the property-scoped public API; anonymous browser queries
+  // against hms_room_types / hms_rate_plans are intentionally blocked by RLS.
+  if(activeStayType==='camp'){
+    const response=await fetch(`/api/public/hospitality/property/${encodeURIComponent(r.id)}?stay_type=camp`,{cache:'no-store'});
+    const payload=await response.json().catch(()=>({}));
+    if(!response.ok||!payload?.ok) throw new Error(payload?.error||'Published camping property could not be loaded.');
+    const catalog=payload.catalog||{};
+    const rooms=(Array.isArray(catalog.rooms)?catalog.rooms:[]).filter(x=>(x.hospitality_type||'camp')==='camp');
+    const rateRows=(Array.isArray(catalog.rates)?catalog.rates:[]).filter(x=>(x.hospitality_type||'camp')==='camp');
+    const requestedRoom=search.get('room_type');
+    const requestedRate=search.get('rate_plan');
+    const selectedRate=rateRows.find(x=>String(x.id)===String(requestedRate));
+    const selectedRoom=rooms.find(x=>String(x.id)===String(requestedRoom)||String(x.room_type_id)===String(requestedRoom))
+      ||(selectedRate?rooms.find(x=>String(x.id)===String(selectedRate.room_type_id)||String(x.room_type_id)===String(selectedRate.room_type_id)):null);
+    if(!selectedRoom) throw new Error('Selected tent is not active on this property. Please return to the tent list and select again.');
+    const finalRate=selectedRate&&String(selectedRate.room_type_id)===String(selectedRoom.id)
+      ? selectedRate : rateRows.find(x=>String(x.room_type_id)===String(selectedRoom.id));
+    if(!finalRate) throw new Error('No active camping rate plan is configured for this tent.');
+    const normalizedRoom={...selectedRoom,id:selectedRoom.id,room_type_id:selectedRoom.id,
+      short_description:selectedRoom.short_description||selectedRoom.description||'',
+      description:selectedRoom.description||selectedRoom.short_description||'',
+      max_adults:selectedRoom.max_adults??selectedRoom.max_guests??2,
+      max_children:selectedRoom.max_children??0,max_guests:selectedRoom.max_guests??selectedRoom.max_adults??2,
+      base_rate:selectedRoom.base_rate??finalRate.rate??0,pricing_mode:finalRate.pricing_mode||'per_unit',
+      hospitality_type:'camp',image_urls:selectedRoom.image_urls||[],amenities:selectedRoom.amenities||[]};
+    const normalizedRates=rateRows.filter(x=>String(x.room_type_id)===String(selectedRoom.id)).map(x=>({
+      ...x,room_type_id:selectedRoom.id,hospitality_type:'camp',
+      board_type:x.code||x.name||'Standard',rate:Number(x.rate||0),pricing_mode:x.pricing_mode||'per_unit',
+      extra_adult:Number(x.extra_adult||0),extra_child:Number(x.extra_child||0)
+    }));
+    setStayType('camp');
+    setBookingMode('hms');
+    setHotel({id:r.id,...payload.property,camp:payload.camp||null,hospitality_type:'camp',hospitality_types:['camp'],engine:{},currency:'INR'});
+    setRoom(normalizedRoom);setRates(normalizedRates);
+    setRate(normalizedRates.find(x=>String(x.id)===String(finalRate.id))||normalizedRates[0]);
+    setLoading(false);
+    const {data:ax}=await supabase.from('booking_addons').select('id,name,description,price,addon_type,active').eq('restaurant_id',r.id).eq('active',true).order('name');
+    setAddons(ax||[]);
+    return;
+  }
   // Homestay / guest-house / cottage use the canonical Stay catalogue,
   // but retain the established premium 3-step booking experience below.
   if(['homestay','guest_house','cottage'].includes(activeStayType)){
