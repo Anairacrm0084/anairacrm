@@ -41,7 +41,7 @@ const SUPER_GROUPS = [
     ['▦','Booking Engine Overview','/super-admin/booking-engine'],
     ['⚙','Guest Checkout & OTP Settings','/super-admin/booking-engine/guest-otp'],
     ['📊','Global vs Direct Booking Analytics','/super-admin/booking-analytics'],
-    ['✓','Property Marketplace Approval','/super-admin/property-stores'],['🌐','Property Custom Domains','/super-admin/store-domains'],
+    ['✓','Property Marketplace Approval','/super-admin/property-stores'],['▣','Property Applications','/super-admin/property-inquiries'],['🌐','Property Custom Domains','/super-admin/store-domains'],
     ['⌂','All Stays Management','/booking-engine/stays'],['🏕','Camping Booking Engine','/booking-engine/camping'],
     ['▣','Unified Booking & Payments','/booking-engine'],
     ['▤','All Reservations','/super-admin/all-reservations'],
