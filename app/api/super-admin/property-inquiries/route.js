@@ -1,6 +1,6 @@
 import {NextResponse} from 'next/server';
 import {randomBytes,createHash} from 'node:crypto';
-import {db,adminDb} from '../../../../lib/server/provider';
+import {userDb,adminDb} from '../../../../lib/server/provider';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -9,7 +9,7 @@ const fail=(message,status=400)=>NextResponse.json({ok:false,error:message},{sta
 async function authorize(req){
   const h=req.headers.get('authorization')||'';
   if(!h.startsWith('Bearer '))throw Object.assign(new Error('Authentication required'),{status:401});
-  const token=h.slice(7).trim(),userClient=db(token);
+  const token=h.slice(7).trim(),userClient=userDb(token);
   const {data:{user},error}=await userClient.auth.getUser(token);
   if(error||!user)throw Object.assign(new Error('Invalid or expired session'),{status:401});
   const {data:profile,error:pe}=await userClient.from('profiles').select('id,role,is_super_admin').eq('id',user.id).maybeSingle();
