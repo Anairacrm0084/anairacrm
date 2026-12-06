@@ -69,18 +69,53 @@ export async function POST(req){
    if(error)throw error;return NextResponse.json({ok:true});
   }
   if(body.action==='update_request'){
-   await owner(req,restaurantId);
-   const {data:current,error:currentError}=await client.from('itinerary_requests').select('*,property_itineraries!itinerary_requests_itinerary_id_fkey(price_type,base_price)').eq('id',body.id).eq('restaurant_id',restaurantId).single();
+   const {user,client:ownerClient}=await owner(req,restaurantId);
+   const {data:current,error:currentError}=await ownerClient.from('itinerary_requests').select('*,property_itineraries!itinerary_requests_itinerary_id_fkey(price_type,base_price)').eq('id',body.id).eq('restaurant_id',restaurantId).single();
    if(currentError)throw currentError;
-   if(['confirmed','cancelled','rejected'].includes(current.status))return fail('This experience request is already closed',409);
-   const requestedStatus=body.status==='rejected'?'rejected':'quoted';
+   if(['confirmed','cancelled','rejected','expired'].includes(current.status))return fail('This experience request is already closed',409);
+   const requestedStatus=String(body.status||'quoted');
+   const allowedTransitions={
+    pending:['quoted','rejected'],
+    quoted:['quoted','approved','payment_pending','rejected','cancelled'],
+    approved:['approved','payment_pending','cancelled'],
+    payment_pending:['payment_pending','approved','cancelled']
+   };
+   if(!allowedTransitions[current.status]?.includes(requestedStatus))return fail(`Invalid status transition: ${current.status} → ${requestedStatus}`,409);
    let quote=Number(body.owner_quote);
    const itinerary=current.property_itineraries;
    if((!Number.isFinite(quote)||quote<0)&&itinerary){quote=itinerary.price_type==='included'?0:itinerary.price_type==='per_booking'?Number(itinerary.base_price||0):Number(itinerary.base_price||0)*(Number(current.adults||1)+Number(current.children||0)*0.5);}
    if(!Number.isFinite(quote)||quote<0)return fail('Enter a valid quotation amount');
+   if(requestedStatus==='payment_pending'&&quote<=0)return fail('A positive approved quotation is required before requesting payment');
    const breakdown={currency:'INR',price_type:itinerary?.price_type||'custom_quote',adults:Number(current.adults||1),children:Number(current.children||0),adult_rate:Number(itinerary?.base_price||0),child_rate:Number((Number(itinerary?.base_price||0)*0.5).toFixed(2)),subtotal:quote,tax:0,total:quote,calculation:'Property quotation is authoritative; tax is not added unless configured separately.'};
-   const {data,error}=await client.from('itinerary_requests').update({status:requestedStatus,owner_quote:quote,price_breakdown:breakdown,quoted_at:requestedStatus==='quoted'?new Date().toISOString():current.quoted_at,quote_expires_at:requestedStatus==='quoted'?new Date(Date.now()+7*86400000).toISOString():current.quote_expires_at,owner_notes:String(body.owner_notes||'').slice(0,2000),updated_at:new Date().toISOString()}).eq('id',body.id).eq('restaurant_id',restaurantId).select().single();
+   const patch={status:requestedStatus,owner_quote:quote,price_breakdown:breakdown,owner_notes:String(body.owner_notes||'').slice(0,2000),updated_at:new Date().toISOString()};
+   if(requestedStatus==='quoted'&&!current.quoted_at){patch.quoted_at=new Date().toISOString();patch.quote_expires_at=new Date(Date.now()+7*86400000).toISOString();}
+   if(requestedStatus==='approved'&&!current.customer_approved_at)patch.customer_approved_at=new Date().toISOString();
+   if(requestedStatus==='payment_pending'&&!current.customer_approved_at)patch.customer_approved_at=new Date().toISOString();
+   if(requestedStatus==='cancelled'){patch.cancelled_at=new Date().toISOString();patch.cancellation_reason=String(body.owner_notes||'Cancelled by property').slice(0,500);}
+   const {data,error}=await ownerClient.from('itinerary_requests').update(patch).eq('id',body.id).eq('restaurant_id',restaurantId).select().single();
    if(error)throw error;return NextResponse.json({ok:true,request:data});
+  }
+  if(body.action==='record_offline_payment'){
+   const {user,client:ownerClient}=await owner(req,restaurantId);
+   const {data:current,error:currentError}=await ownerClient.from('itinerary_requests').select('id,status,owner_quote,paid_amount,paid_at').eq('id',body.id).eq('restaurant_id',restaurantId).single();
+   if(currentError)throw currentError;
+   if(!['approved','payment_pending'].includes(current.status))return fail('Approve the experience and request payment before recording collection',409);
+   if(current.paid_at)return fail('This experience is already fully paid',409);
+   const quote=Number(current.owner_quote||0),paidSoFar=Number(current.paid_amount||0),amount=Number(body.amount);
+   const method=String(body.payment_method||'').trim(),reference=String(body.payment_reference||'').trim();
+   if(!Number.isFinite(amount)||amount<=0)return fail('Enter a valid received amount');
+   if(amount>quote-paidSoFar+0.01)return fail('Received amount cannot exceed the remaining balance');
+   if(!['cash','upi','bank_transfer','card','other'].includes(method))return fail('Select a valid payment method');
+   if(reference.length>120)return fail('Payment reference is too long');
+   const nextPaid=Number((paidSoFar+amount).toFixed(2)),fullyPaid=nextPaid+0.01>=quote;
+   const {data,error}=await ownerClient.from('itinerary_requests').update({
+    paid_amount:nextPaid,paid_at:fullyPaid?new Date().toISOString():null,
+    payment_method:method,payment_reference:reference||null,
+    payment_recorded_by:user.id,payment_recorded_at:new Date().toISOString(),
+    status:fullyPaid?'confirmed':'payment_pending',confirmed_at:fullyPaid?new Date().toISOString():null,updated_at:new Date().toISOString()
+   }).eq('id',body.id).eq('restaurant_id',restaurantId).select().single();
+   if(error)throw error;
+   return NextResponse.json({ok:true,request:data,fully_paid:fullyPaid});
   }
   if(body.action==='request'){
    const bookingCode=String(body.booking_code||'').trim(),phone=String(body.guest_phone||'').replace(/\D/g,'');

@@ -1,0 +1,16 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const api=fs.readFileSync('app/api/public/hospitality/itineraries/route.js','utf8');
+const admin=fs.readFileSync('app/hotel-management/itineraries/page.jsx','utf8');
+const migration=fs.readFileSync('supabase/migrations/20261206170000_itinerary_experience_payment_collection.sql','utf8');
+assert.match(api,/allowedTransitions/);
+assert.match(api,/body\.action==='record_offline_payment'/);
+assert.match(api,/paid_amount:nextPaid/);
+assert.match(api,/fullyPaid\?'confirmed':'payment_pending'/);
+assert.match(admin,/Approve &amp; request payment/);
+assert.match(admin,/recordOfflinePayment\(req\)/);
+assert.match(admin,/Record payment/);
+assert.match(admin,/Print experience invoice/);
+assert.match(migration,/ADD COLUMN IF NOT EXISTS paid_amount/);
+assert.match(migration,/payment_reference text/);
+console.log('PASS: quote → approve/payment pending → partial/full offline payment → confirmed lifecycle is wired.');
