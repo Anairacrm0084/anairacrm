@@ -1,0 +1,7 @@
+CREATE INDEX IF NOT EXISTS idx_fkperf_anaira_ota_listing_link_requests_requested_by ON public.anaira_ota_listing_link_requests (requested_by);
+CREATE INDEX IF NOT EXISTS idx_fkperf_anaira_ota_listing_link_requests_reviewed_by ON public.anaira_ota_listing_link_requests (reviewed_by);
+CREATE INDEX IF NOT EXISTS idx_fkperf_anaira_ota_reservation_inbox_hms_reservation_id ON public.anaira_ota_reservation_inbox (hms_reservation_id);
+CREATE INDEX IF NOT EXISTS idx_fkperf_anaira_ota_reservation_inbox_rate_plan_id ON public.anaira_ota_reservation_inbox (rate_plan_id);
+CREATE INDEX IF NOT EXISTS idx_fkperf_anaira_ota_reservation_inbox_room_type_id ON public.anaira_ota_reservation_inbox (room_type_id);
+CREATE INDEX IF NOT EXISTS idx_fkperf_anaira_property_listing_inquiries_reviewed_by ON public.anaira_property_listing_inquiries (reviewed_by);
+CREATE INDEX IF NOT EXISTS idx_fkperf_camp_inventory_release_ledger_unit_type_id ON public.camp_inventory_release_ledger (unit_type_id);
