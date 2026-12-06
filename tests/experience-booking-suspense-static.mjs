@@ -1,0 +1,10 @@
+import fs from "node:fs";
+import assert from "node:assert/strict";
+const page = fs.readFileSync("app/experience-booking/page.jsx", "utf8");
+const client = fs.readFileSync("app/experience-booking/ExperienceBookingClient.jsx", "utf8");
+const layout = fs.readFileSync("app/layout.js", "utf8");
+assert.ok(page.includes("<Suspense") && page.includes("<ExperienceBookingClient />") && page.includes("</Suspense>"));
+assert.ok(client.startsWith("'use client';") || client.startsWith('"use client";'));
+assert.ok(client.includes("useSearchParams()"));
+assert.ok(layout.includes("metadataBase: new URL("));
+console.log("Experience booking Suspense + metadataBase checks: PASS");

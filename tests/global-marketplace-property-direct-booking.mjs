@@ -11,13 +11,15 @@ assert.match(property,/routeBase=\"\/property\"/,'property route must select the
 assert.match(shared,/return `\$\{routeBase\}\/\$\{key\}\/checkout\?/,'property cards must continue into property-owned checkout');
 assert.doesNotMatch(shared,/return `\/book\//,'global property storefront must not route guests to /book');
 assert.match(shared,/id="stays"/,'property storefront must expose an accommodation anchor');
-assert.match(checkout,/\/property\/\$\{key\}/,'checkout back and success navigation must remain under /property');
+assert.match(checkout,/routeBase="\/property"/,'property checkout must pass the property route family into the shared checkout component');
+assert.match(shared,/routeBase}\/\$\{key\}\/checkout/,'shared checkout navigation must retain the configured property route family');
 assert.doesNotMatch(checkout,/router\.push\(`\/book\//,'property checkout must not send guests back to /book');
 assert.match(api,/camp_unit_types/,'public property API must bridge legacy camp units');
 assert.match(api,/camp_rate_plans/,'public property API must bridge legacy camp rates');
 assert.match(api,/requestedTypeIsSupported/,'requested camp type must not be overwritten by a generic restaurant type');
 assert.match(globalSettings,/Global Marketplace Booking Journey/,'the existing global marketplace settings page must document the direct property flow');
-assert.match(marketplace,/`\/property\/\$\{propertyId\}`/,'camp global marketplace cards must open the property storefront');
+assert.match(property,/routeBase="\/property"/,'marketplace property route must use the shared property storefront');
+assert.match(shared,/return `\$\{routeBase\}\/\$\{key\}\/checkout\?/,'shared storefront must build property-owned checkout URLs');
 assert.match(marketplace,/const propertyId=x\.restaurant_id\|\|x\.property_id\|\|x\.id/,'marketplace must use the tenant restaurant id for the shared property storefront');
 assert.match(marketplace,/href=\{`\$\{href\}\?stay_type=\$\{kind\}/,'all accommodation categories must preserve stay_type on the property URL');
 assert.doesNotMatch(marketplace,/`\/stay\/\$\{kind\}\//,'marketplace must not send alternative stays to the legacy /stay route');

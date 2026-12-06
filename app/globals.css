@@ -1911,3 +1911,286 @@ pre {
 @media (max-width:380px) {
   .camp-admin .stats { grid-template-columns:1fr; }
 }
+
+
+/* ANAIRA SIGNATURE EXPERIENCE — true global portal styling */
+.itinerary-modal-backdrop{
+ position:fixed!important;inset:0!important;z-index:2147483647!important;
+ display:grid!important;place-items:center!important;padding:24px!important;
+ background:rgba(5,16,11,.78)!important;backdrop-filter:blur(18px) saturate(1.12)!important;
+ -webkit-backdrop-filter:blur(18px) saturate(1.12)!important;isolation:isolate!important;
+}
+.itinerary-modal-backdrop .itinerary-modal{
+ width:min(1120px,94vw)!important;height:min(820px,88vh)!important;max-height:88vh!important;
+ min-height:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;
+ border:1px solid rgba(205,174,115,.8)!important;border-radius:26px!important;
+ background:#fbfaf6!important;color:#20392b!important;
+ box-shadow:0 38px 110px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.55)!important;
+}
+.itinerary-modal-backdrop .itinerary-modal-head{
+ flex:0 0 auto!important;min-height:176px!important;display:flex!important;align-items:center!important;
+ justify-content:space-between!important;gap:20px!important;padding:25px 34px 22px!important;
+ background:radial-gradient(ellipse at 85% 0%,rgba(218,185,119,.2),transparent 35%),linear-gradient(120deg,#0b2118,#173d2b 58%,#28543b)!important;
+ color:#fff!important;border-bottom:1px solid rgba(210,180,120,.35)!important;
+}
+.itinerary-modal-backdrop .itinerary-modal-head .itinerary-modal-brand{min-width:0!important}
+.itinerary-modal-backdrop .itinerary-modal-head .itinerary-modal-brand>small{
+ display:flex!important;align-items:center!important;gap:8px!important;color:#e8cc94!important;
+ font-size:9px!important;letter-spacing:2px!important;font-weight:900!important;
+}
+.itinerary-modal-backdrop .itinerary-modal-head h2{
+ margin:10px 0 7px!important;color:#fff!important;font:500 clamp(29px,3vw,40px)/1.08 Georgia,serif!important;
+ letter-spacing:-.5px!important;
+}
+.itinerary-modal-backdrop .itinerary-modal-head h2 em{color:#e2c48b!important}
+.itinerary-modal-backdrop .itinerary-modal-head p{
+ margin:0 0 13px!important;color:#d5e1d8!important;font-size:11px!important;line-height:1.4!important;
+}
+.itinerary-modal-backdrop .itinerary-stay-pills{display:flex!important;flex-wrap:wrap!important;gap:7px!important}
+.itinerary-modal-backdrop .itinerary-stay-pills span{
+ display:inline-flex!important;align-items:center!important;white-space:nowrap!important;
+ padding:6px 10px!important;border:1px solid rgba(255,255,255,.18)!important;border-radius:30px!important;
+ background:rgba(255,255,255,.075)!important;color:#f5f0e6!important;font-size:9px!important;
+}
+.itinerary-modal-backdrop .itinerary-modal-head>button{
+ flex:0 0 38px!important;width:38px!important;height:38px!important;display:grid!important;place-items:center!important;
+ padding:0!important;border:1px solid rgba(232,207,159,.45)!important;border-radius:50%!important;
+ background:rgba(255,255,255,.1)!important;color:#fff!important;font-size:21px!important;cursor:pointer!important;
+}
+.itinerary-modal-backdrop .itinerary-modal-tabs{
+ flex:0 0 auto!important;display:flex!important;align-items:stretch!important;gap:8px!important;
+ padding:10px 28px 0!important;border-bottom:1px solid #e7e0d3!important;background:#fffefa!important;
+}
+.itinerary-modal-backdrop .itinerary-modal-tabs button{
+ appearance:none!important;border:0!important;border-bottom:3px solid transparent!important;border-radius:10px 10px 0 0!important;
+ padding:12px 17px!important;background:transparent!important;color:#68786d!important;
+ font:800 10px/1.2 Arial,sans-serif!important;letter-spacing:.25px!important;cursor:pointer!important;
+}
+.itinerary-modal-backdrop .itinerary-modal-tabs button.active{
+ color:#214b36!important;border-bottom-color:#b58d4d!important;
+ background:linear-gradient(180deg,#f7f2e8,#fffefa)!important;
+}
+.itinerary-modal-backdrop .itinerary-modal-body,
+.itinerary-modal-backdrop .itinerary-custom-body{
+ flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+ padding:22px 28px 26px!important;background:linear-gradient(180deg,#fbfaf6,#f6f4ed)!important;
+ scrollbar-width:thin!important;scrollbar-color:#c8b68f transparent!important;
+}
+.itinerary-modal-backdrop .itinerary-library-intro{
+ display:flex!important;align-items:flex-end!important;justify-content:space-between!important;gap:18px!important;
+ margin:0 0 18px!important;padding:0 0 14px!important;border-bottom:1px solid #e7e1d5!important;
+}
+.itinerary-modal-backdrop .itinerary-library-intro h3{margin:5px 0!important;color:#203b2c!important;font:500 24px/1.1 Georgia,serif!important}
+.itinerary-modal-backdrop .itinerary-library-intro p{margin:0!important;color:#77847a!important;font-size:10px!important;line-height:1.4!important}
+.itinerary-modal-backdrop .itinerary-card-grid{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:start!important;gap:18px!important;
+}
+.itinerary-modal-backdrop .itinerary-experience-card{
+ display:flex!important;flex-direction:column!important;min-width:0!important;overflow:hidden!important;
+ border:1px solid #e5dfd2!important;border-radius:17px!important;background:#fffefa!important;
+ box-shadow:0 8px 24px rgba(36,54,39,.06)!important;
+}
+.itinerary-modal-backdrop .itinerary-experience-image{
+ position:relative!important;width:100%!important;height:190px!important;flex:0 0 190px!important;overflow:hidden!important;background:#e7ece5!important;
+}
+.itinerary-modal-backdrop .itinerary-experience-image>img{
+ display:block!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;object-position:center!important;
+}
+.itinerary-modal-backdrop .itinerary-experience-content{padding:16px 17px 17px!important}
+.itinerary-modal-backdrop .itinerary-experience-content h3{margin:0 0 6px!important;color:#203b2c!important;font:500 22px/1.15 Georgia,serif!important}
+.itinerary-modal-backdrop .itinerary-experience-content>p{margin:0 0 10px!important;color:#77847a!important;font-size:10px!important;line-height:1.5!important}
+.itinerary-modal-backdrop .itinerary-experience-meta{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;
+ padding:10px 0!important;border-top:1px solid #edf0ed!important;border-bottom:1px solid #edf0ed!important;
+ color:#68786d!important;font-size:9px!important;
+}
+.itinerary-modal-backdrop .itinerary-day-preview{display:grid!important;gap:6px!important;margin:10px 0 12px!important}
+.itinerary-modal-backdrop .itinerary-day-preview>div{
+ display:flex!important;align-items:center!important;gap:8px!important;min-width:0!important;
+ padding:6px 8px!important;border:1px solid #edf0e9!important;border-radius:8px!important;background:#f8f9f5!important;
+ color:#53675a!important;font-size:9px!important;line-height:1.3!important;
+}
+.itinerary-modal-backdrop .itinerary-day-preview img{
+ display:block!important;width:38px!important;height:34px!important;flex:0 0 38px!important;object-fit:cover!important;border-radius:6px!important;
+}
+.itinerary-modal-backdrop .itinerary-select-card{
+ display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-height:39px!important;
+ padding:10px 14px!important;border:1px solid #b99252!important;border-radius:10px!important;
+ background:linear-gradient(110deg,#173b2a,#2d6242)!important;color:#fff!important;
+ font:800 9px/1.2 Arial,sans-serif!important;cursor:pointer!important;
+}
+.itinerary-modal-backdrop .itinerary-custom-body{padding:22px 34px 24px!important}
+.itinerary-modal-backdrop .itinerary-custom-intro{
+ display:grid!important;gap:5px!important;margin:0 0 17px!important;padding:0 0 14px!important;
+ border-bottom:1px solid #e7e1d5!important;
+}
+.itinerary-modal-backdrop .itinerary-custom-kicker{
+ color:#a47c3e!important;font:900 8px/1.2 Arial,sans-serif!important;letter-spacing:2px!important;
+}
+.itinerary-modal-backdrop .itinerary-custom-intro b{
+ color:#203b2c!important;font:500 27px/1.1 Georgia,serif!important;
+}
+.itinerary-modal-backdrop .itinerary-custom-intro>span:last-child{
+ color:#77847a!important;font:400 10px/1.45 Arial,sans-serif!important;
+}
+.itinerary-modal-backdrop .itinerary-custom-grid{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:start!important;gap:13px 16px!important;
+}
+.itinerary-modal-backdrop .itinerary-custom-grid label{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;
+ gap:6px!important;min-width:0!important;margin:0!important;padding:0!important;
+ color:#4e6455!important;font:800 9px/1.25 Arial,sans-serif!important;letter-spacing:.25px!important;
+}
+.itinerary-modal-backdrop .itinerary-custom-grid label.wide{grid-column:1/-1!important}
+.itinerary-modal-backdrop .itinerary-custom-grid input,
+.itinerary-modal-backdrop .itinerary-custom-grid select,
+.itinerary-modal-backdrop .itinerary-custom-grid textarea{
+ display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;min-height:40px!important;
+ box-sizing:border-box!important;margin:0!important;padding:10px 12px!important;
+ border:1px solid #ded7c9!important;border-radius:10px!important;background:#fffefa!important;
+ color:#263d2e!important;font:400 11px/1.35 Arial,sans-serif!important;outline:none!important;
+ box-shadow:0 2px 6px rgba(33,56,40,.035)!important;
+}
+.itinerary-modal-backdrop .itinerary-custom-grid select{appearance:auto!important}
+.itinerary-modal-backdrop .itinerary-custom-grid textarea{min-height:64px!important;resize:vertical!important}
+.itinerary-modal-backdrop .itinerary-custom-grid input:focus,
+.itinerary-modal-backdrop .itinerary-custom-grid select:focus,
+.itinerary-modal-backdrop .itinerary-custom-grid textarea:focus{
+ border-color:#a8874f!important;box-shadow:0 0 0 3px rgba(168,135,79,.13)!important;
+}
+.itinerary-modal-backdrop .itinerary-custom-footer,
+.itinerary-modal-backdrop .itinerary-modal-footer{
+ flex:0 0 auto!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:14px!important;
+ padding:14px 28px!important;border-top:1px solid #e7e0d3!important;background:#fffefa!important;
+}
+.itinerary-modal-backdrop .itinerary-custom-footer span,
+.itinerary-modal-backdrop .itinerary-modal-footer span{color:#77847a!important;font:400 9px/1.4 Arial,sans-serif!important}
+.itinerary-modal-backdrop .itinerary-custom-footer button,
+.itinerary-modal-backdrop .itinerary-modal-footer button{
+ min-height:39px!important;padding:10px 18px!important;border:1px solid #b58d4d!important;border-radius:10px!important;
+ background:linear-gradient(110deg,#173b2a,#2d6242)!important;color:#fff!important;
+ font:800 9px/1.2 Arial,sans-serif!important;white-space:nowrap!important;cursor:pointer!important;
+ box-shadow:0 5px 14px rgba(23,60,43,.13)!important;
+}
+@media(max-width:760px){
+ .itinerary-modal-backdrop{padding:0!important;place-items:end center!important}
+ .itinerary-modal-backdrop .itinerary-modal{width:100%!important;height:95dvh!important;max-height:95dvh!important;border-radius:23px 23px 0 0!important}
+ .itinerary-modal-backdrop .itinerary-modal-head{min-height:160px!important;padding:19px 17px!important}
+ .itinerary-modal-backdrop .itinerary-modal-head h2{font-size:28px!important}
+ .itinerary-modal-backdrop .itinerary-modal-tabs{padding:8px 12px 0!important}
+ .itinerary-modal-backdrop .itinerary-modal-tabs button{padding:10px 11px!important;font-size:9px!important}
+ .itinerary-modal-backdrop .itinerary-modal-body,
+ .itinerary-modal-backdrop .itinerary-custom-body{padding:16px!important}
+ .itinerary-modal-backdrop .itinerary-card-grid{grid-template-columns:1fr!important;gap:13px!important}
+ .itinerary-modal-backdrop .itinerary-experience-image{height:175px!important;flex-basis:175px!important}
+ .itinerary-modal-backdrop .itinerary-custom-grid{grid-template-columns:1fr!important;gap:11px!important}
+ .itinerary-modal-backdrop .itinerary-custom-grid label.wide{grid-column:auto!important}
+ .itinerary-modal-backdrop .itinerary-custom-footer,
+ .itinerary-modal-backdrop .itinerary-modal-footer{align-items:stretch!important;flex-direction:column!important;padding:12px 16px!important}
+ .itinerary-modal-backdrop .itinerary-custom-footer button,
+ .itinerary-modal-backdrop .itinerary-modal-footer button{width:100%!important}
+}
+
+
+/* Anaira checkout — compact premium experience card and visible availability CTA */
+.booking-panel .itinerary-choice,
+.itinerary-choice{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:9px!important;
+ margin:7px 0 8px!important;padding:11px 13px!important;min-width:0!important;
+ border:1px solid #d8dfd7!important;border-radius:14px!important;
+ background:linear-gradient(135deg,#fffefa 0%,#f4f7f1 100%)!important;
+ box-shadow:0 5px 16px rgba(27,57,39,.055)!important;
+}
+.itinerary-choice .itinerary-cta-copy{
+ display:flex!important;align-items:center!important;gap:10px!important;min-width:0!important;
+}
+.itinerary-choice .itinerary-cta-icon{
+ display:grid!important;place-items:center!important;width:30px!important;height:30px!important;
+ flex:0 0 30px!important;border:1px solid rgba(184,145,79,.35)!important;border-radius:9px!important;
+ background:linear-gradient(145deg,#173d2b,#285b40)!important;color:#efd39b!important;font-size:15px!important;
+}
+.itinerary-choice .itinerary-cta-copy>div{
+ display:grid!important;gap:2px!important;min-width:0!important;
+}
+.itinerary-choice .itinerary-cta-copy small{
+ display:block!important;margin:0!important;color:#a47c3e!important;
+ font:900 7px/1.15 Arial,sans-serif!important;letter-spacing:1.35px!important;
+}
+.itinerary-choice .itinerary-cta-copy h3{
+ display:block!important;margin:1px 0!important;color:#203b2c!important;
+ font:600 15px/1.12 Arial,sans-serif!important;letter-spacing:-.15px!important;
+}
+.itinerary-choice .itinerary-cta-copy p{
+ display:block!important;margin:0!important;color:#78847a!important;
+ font:400 8px/1.25 Arial,sans-serif!important;
+}
+.itinerary-choice .itinerary-cta-actions{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ flex-wrap:nowrap!important;gap:9px!important;min-width:0!important;padding-left:40px!important;
+}
+.itinerary-choice .itinerary-current{
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+ justify-content:center!important;gap:2px!important;max-width:none!important;min-width:0!important;flex:1 1 auto!important;
+}
+.itinerary-choice .itinerary-current b{
+ display:block!important;margin:0!important;color:#294632!important;
+ font:800 8px/1.2 Arial,sans-serif!important;white-space:normal!important;
+}
+.itinerary-choice .itinerary-current span{
+ display:block!important;margin:0!important;color:#879087!important;
+ font:400 7px/1.2 Arial,sans-serif!important;
+}
+.itinerary-choice .itinerary-open-btn{
+ display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;
+ gap:8px!important;min-width:130px!important;min-height:34px!important;margin:0!important;padding:8px 12px!important;
+ border:1px solid #b99252!important;border-radius:9px!important;
+ background:linear-gradient(110deg,#153b29 0%,#2d6544 100%)!important;color:#fff!important;
+ font:800 8px/1.1 Arial,sans-serif!important;letter-spacing:.25px!important;white-space:nowrap!important;
+ box-shadow:0 4px 11px rgba(23,60,43,.15)!important;cursor:pointer!important;
+}
+.itinerary-choice .itinerary-open-btn:hover{
+ background:linear-gradient(110deg,#214b35,#39734d)!important;
+ box-shadow:0 6px 14px rgba(23,60,43,.22)!important;transform:translateY(-1px)!important;
+}
+.itinerary-choice .itinerary-open-btn span{
+ display:inline-grid!important;place-items:center!important;width:16px!important;height:16px!important;
+ margin:0!important;border-radius:50%!important;background:rgba(241,215,159,.18)!important;color:#f3dba8!important;font-size:10px!important;
+}
+.itinerary-choice .itinerary-clear{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;
+ min-height:28px!important;margin:0!important;padding:5px 8px!important;border:1px solid #e4d8cc!important;
+ border-radius:8px!important;background:#fffaf5!important;color:#896c59!important;
+ font:700 7px/1 Arial,sans-serif!important;cursor:pointer!important;
+}
+.itinerary-choice .itinerary-notice{grid-column:1/-1!important;margin:0!important;font-size:8px!important;line-height:1.25!important}
+.booking-panel .availability,
+button.availability{
+ display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;
+ min-height:39px!important;margin:5px 0 0!important;padding:10px 14px!important;
+ border:1px solid #b78d51!important;border-radius:10px!important;
+ background:linear-gradient(105deg,#a66c32 0%,#794a26 100%)!important;color:#fff!important;
+ font:900 9px/1.2 Arial,sans-serif!important;letter-spacing:.2px!important;
+ box-shadow:0 5px 14px rgba(122,75,38,.16)!important;cursor:pointer!important;
+}
+.booking-panel .availability:disabled,
+button.availability:disabled{opacity:.55!important;cursor:not-allowed!important}
+.booking-panel .available{margin:6px 0 0!important;padding:7px 10px!important;font-size:8px!important;line-height:1.25!important}
+.booking-panel .addons-panel{margin:7px 0 5px!important}
+.booking-panel .addons-panel .section-heading{margin-bottom:5px!important}
+.booking-panel .addons-panel .section-heading h2{margin:1px 0!important;line-height:1.08!important}
+.booking-panel .coupon-row{gap:6px!important}
+.booking-panel .coupon-row input{min-height:33px!important;padding:7px 10px!important}
+.booking-panel .coupon-row button{min-height:33px!important;padding:6px 11px!important}
+@media(min-width:1100px){
+ .booking-panel .itinerary-choice{gap:7px!important;margin:5px 0 6px!important;padding:9px 11px!important}
+ .itinerary-choice .itinerary-cta-copy h3{font-size:14px!important}
+ .itinerary-choice .itinerary-cta-copy p{font-size:7px!important}
+ .itinerary-choice .itinerary-cta-actions{gap:7px!important}
+ .itinerary-choice .itinerary-open-btn{min-height:32px!important;min-width:125px!important}
+ .booking-panel .availability{min-height:37px!important;margin-top:4px!important}
+}
+@media(max-width:700px){
+ .itinerary-choice .itinerary-cta-actions{padding-left:40px!important;flex-wrap:wrap!important}
+ .itinerary-choice .itinerary-current{flex:1 1 100%!important}
+ .itinerary-choice .itinerary-open-btn{min-width:0!important}
+}

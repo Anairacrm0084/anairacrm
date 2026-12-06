@@ -8,7 +8,7 @@ const PLUGIN_BY_ROUTE = {
   '/loyalty':'crm','/marketing':'crm','/campaigns':'crm','/guest-relations':'crm','/complaints':'crm','/revenue':'crm',
   '/analytics':'crm','/events':'crm','/ai':'crm','/segmentation':'crm','/vip':'crm','/timeline':'crm','/upselling':'crm',
   '/forecasting':'crm','/competitors':'crm','/ota':'crm','/workflows':'crm','/intelligence':'crm','/guest-requests':'crm',
-  '/quotes':'crm','/partner-bookings':'crm','/reviews':'crm','/offers-coupons':'crm','/service-recovery':'crm','/service-tickets':'crm','/restaurant-crm':'crm','/customer-intelligence':'crm','/customer-ltv':'crm','/followups':'crm','/churn':'crm','/cross-selling':'crm','/reputation':'crm','/booking':'hotel-booking','/booking-engine':'hotel-booking','/hotel-management':'hotel-management-suite','/hotel-management/setup':'hotel-management-suite','/booking-engine/camping':'hotel-booking','/booking-engine/stays':'homestay-management','/hotel-management/room-types':'hotel-management-suite','/hotel-management/rooms':'hotel-management-suite','/hotel-management/rates':'hotel-management-suite','/hotel-management/inventory':'hotel-management-suite','/hotel-management/rate-calendar':'hotel-management-suite','/pms':'hotel-pms','/reservation':'restaurant-reservation',
+  '/quotes':'crm','/partner-bookings':'crm','/reviews':'crm','/offers-coupons':'crm','/service-recovery':'crm','/service-tickets':'crm','/restaurant-crm':'crm','/customer-intelligence':'crm','/customer-ltv':'crm','/followups':'crm','/churn':'crm','/cross-selling':'crm','/reputation':'crm','/booking':'hotel-booking','/booking-engine':'hotel-booking','/hotel-management':'hotel-management-suite','/hotel-management/setup':'hotel-management-suite','/booking-engine/camping':'hotel-booking','/booking-engine/stays':'homestay-management','/hotel-management/room-types':'hotel-management-suite','/hotel-management/rooms':'hotel-management-suite','/hotel-management/rates':'hotel-management-suite','/hotel-management/inventory':'hotel-management-suite','/hotel-management/rate-calendar':'hotel-management-suite','/hotel-management/itineraries':'hotel-management-suite','/pms':'hotel-pms','/reservation':'restaurant-reservation',
   '/delivery':'food-delivery','/store':'restaurant-store','/restaurant-stores':'restaurant-store','/channel-manager':'channel-manager','/pos':'anaira-pos','/housekeeping':'hotel-pms','/seo':'seo-system','/plugins/seo-system/settings':'seo-system','/ai-reviews':'ai-review-system'
 };
 const PERMISSION_BY_ROUTE = {
@@ -16,7 +16,7 @@ const PERMISSION_BY_ROUTE = {
   '/loyalty':'loyalty.view','/marketing':'segment.view','/campaigns':'campaign.view','/guest-relations':'review.view','/complaints':'complaint.view','/revenue':'report.revenue',
   '/analytics':'report.view','/events':'corporate.view','/ai':'report.view','/segmentation':'segment.view','/vip':'customer.view','/timeline':'timeline.view','/upselling':'customer.view',
   '/forecasting':'report.revenue','/competitors':'report.revenue','/ota':'report.view','/workflows':'task.view','/intelligence':'customer.view','/guest-requests':'guest_request.view',
-  '/quotes':'corporate.view','/partner-bookings':'corporate.view','/reviews':'review.view','/offers-coupons':'segment.view','/service-recovery':'complaint.resolve','/service-tickets':'staff.activity','/restaurant-crm':'customer.view','/customer-intelligence':'customer.view','/customer-ltv':'customer.view','/followups':'task.view','/churn':'customer.view','/cross-selling':'customer.view','/reputation':'review.view','/booking':'booking.view','/hotel-store':'booking.view','/hotel-management':'hms.room.view','/pms':'pms.room.view','/reservation':'reservation.view',
+  '/quotes':'corporate.view','/partner-bookings':'corporate.view','/reviews':'review.view','/offers-coupons':'segment.view','/service-recovery':'complaint.resolve','/service-tickets':'staff.activity','/restaurant-crm':'customer.view','/customer-intelligence':'customer.view','/customer-ltv':'customer.view','/followups':'task.view','/churn':'customer.view','/cross-selling':'customer.view','/reputation':'review.view','/booking':'booking.view','/hotel-store':'booking.view','/hotel-management':'hms.room.view','/hotel-management/itineraries':'hms.room.view','/pms':'pms.room.view','/reservation':'reservation.view',
   '/delivery':'delivery.order.view','/store':'store.view','/channel-manager':'ota.sync.view','/pos':'pos.order.view','/housekeeping':'housekeeping.task.view','/my-work':'task.view','/team-tasks':'task.view',
   '/import-export':'customer.export','/activity':'staff.activity','/store-builder':'store.view','/plugins/seo-system/settings':'seo-system.configure'
 };
@@ -170,7 +170,7 @@ function businessTypeMenuFallback(type){
  const label=map[type]; if(!label)return null; return {title:label.toUpperCase(),items:[['▦',`${label} Dashboard`,`/business/${type}`,'business.settings'],['⚙',`${label} Setup`,`/business/${type}/setup`,'business.settings'],['▣','Catalog / Services',`/business/${type}/setup`,'business.settings'],['♙','Team / Staff',`/business/${type}/setup`,'business.settings'],['◉','Bookings / Enquiries',`/business/${type}/setup`,'business.settings'],['◈','Offers / Promotions',`/business/${type}/setup`,'business.settings'],['↗','Front Landing Page',`/business/${type}`,'business.settings']]};
 }
 
-const TENANT_ADMIN_ROLES = new Set(['admin','business_admin','owner','business_owner','tenant_admin','property_admin','property_owner','hospitality_admin','hotel_admin','hotel_owner','homestay_admin','homestay_owner','homestay_manager','guest_house_admin','guest_house_owner','guest_house_manager','cottage_admin','cottage_owner','cottage_manager','camp_admin','camp_owner','camp_manager']);
+const TENANT_ADMIN_ROLES = new Set(['admin','business_admin','owner','business_owner','tenant_admin','property_admin','property_owner','hospitality_admin','hotel_admin','hotel_owner','homestay_admin','homestay_owner','homestay_manager','guest_house_admin','guest_house_owner','guest_house_manager','cottage_admin','cottage_owner','cottage_manager','camp_admin','camping_admin','camp_owner','camping_owner','camp_manager','camping_manager']);
 function normalizeRoleKey(value){return String(value||'').trim().toLowerCase().replace(/[\s-]+/g,'_');}
 function isTenantAdminContext(role,profileKey){return TENANT_ADMIN_ROLES.has(normalizeRoleKey(role))||TENANT_ADMIN_ROLES.has(normalizeRoleKey(profileKey));}
 function hospitalityTypeForAdminRole(role,profileKey){
@@ -192,6 +192,7 @@ function hospitalityManagementItems(type){
     ['▦',type==='hotel'?'Room Inventory':`${m.label} Inventory`,`/hotel-management/inventory?type=${type}`,'hms.room.view',plugin],
     ['₹','Rate Plans',`/hotel-management/rates?type=${type}`,'booking.view',plugin],
     ['₹','Daily Rate Calendar',`/hotel-management/rate-calendar?type=${type}`,'booking.view',plugin],
+    ['✦','Experiences & Itineraries',`/hotel-management/itineraries?type=${type}`,'hms.room.view',plugin],
     ['⌂','Reservations',`/booking?type=${type}`,'booking.view',plugin],
     ['▤',`${m.label} PMS / Front Desk`,`/pms?type=${type}`,'pms.room.view',plugin],
     ['⌂',`${m.label} Housekeeping`,`/housekeeping?type=${type}`,'housekeeping.task.view',plugin]
@@ -619,7 +620,12 @@ export function AppShell({children, active}) {
       const next={};
       visibleGroups.forEach(g=>{
         const containsActive=g.items.some(item=>{const href=String(item.href||'').split('?')[0];return pathname===href||pathname.startsWith(href+'/');});
-        next[g.title]=typeof prev[g.title]==='boolean'?prev[g.title]:containsActive;
+        // Keep the property's own hospitality workspace expanded on first load.
+        // This makes features such as Experiences & Itineraries discoverable
+        // from the Business Admin dashboard instead of hiding inside a closed group.
+        const isHospitalityManagementGroup=/^(HOTEL|CAMPING|HOMESTAY|GUEST HOUSE|COTTAGE) MANAGEMENT$/.test(g.title);
+        const expandForTenantAdmin=isTenantAdminContext(ctx.role,ctx.profileKey)&&isHospitalityManagementGroup;
+        next[g.title]=typeof prev[g.title]==='boolean'?prev[g.title]:(containsActive||expandForTenantAdmin);
       });
       return next;
     });
@@ -641,7 +647,7 @@ export function AppShell({children, active}) {
     <aside className={'sidebar'+(mobileNavOpen?' is-open':'')}>
       <div className="brand"><img src={platformBranding.platform_logo_url||"/assets/anaira-logo.webp"} alt={platformBranding.platform_name||"Anaira"}/><div><b>{platformBranding.platform_name||"ANAIRA"}</b><span>HOTEL & RESTAURANT CRM</span></div></div>
       <div className="portal-badge">{portalLabel}{ctx.restaurantId&&!ctx.isSuperAdmin?' • '+ctx.restaurantId.slice(0,8):''}</div>
-      <nav className="nav">{visibleGroups.map((group,gi)=>{const open=!!openGroups[group.title]; return <div className="nav-group" key={group.title}><button type="button" className={'navtitle navtitle-toggle'+(open?' is-open':'')} aria-expanded={open} onClick={()=>setOpenGroups(prev=>({...prev,[group.title]:!open}))}><span>{group.title}</span><b aria-hidden="true">{open?'⌃':'⌄'}</b></button><div className={'nav-submenu'+(open?' is-open':'')}>{group.items.map(item=><a key={`${item.href}-${item.label}`} href={item.href} className={active===item.href||pathname===item.href?'active':''} onClick={()=>setMobileNavOpen(false)}><i>{item.icon}</i><span>{item.label}</span></a>)}</div></div>})}</nav>
+      <nav className="nav">{visibleGroups.map((group,gi)=>{const open=!!openGroups[group.title]; return <div className="nav-group" key={group.title}><button type="button" className={'navtitle navtitle-toggle'+(open?' is-open':'')} aria-expanded={open} onClick={()=>setOpenGroups(prev=>({...prev,[group.title]:!open}))}><span>{group.title}</span><b aria-hidden="true">{open?'⌃':'⌄'}</b></button><div className={'nav-submenu'+(open?' is-open':'')}>{group.items.map(item=><a key={`${item.href}-${item.label}`} href={item.href} className={active===item.href||pathname===String(item.href||'').split('?')[0]?'active':''} onClick={()=>setMobileNavOpen(false)}><i>{item.icon}</i><span>{item.label}</span></a>)}</div></div>})}</nav>
       <button className="logout-btn" onClick={async()=>{await supabase?.auth.signOut();location.href='/login'}}>Sign out</button>
     </aside>
     {ctx.session&&ctx.restaurantId&&(ctx.role==='admin'||ctx.role==='manager'||['business_admin','property_manager','hotel_manager','manager'].includes(String(ctx.profileKey||'').toLowerCase()))&&<BookingNotificationCenter userId={ctx.session.user.id}/>}

@@ -57,7 +57,9 @@
     "property:book-footer-branding-check": "node tests/property-book-footer-branding-contact-static.mjs",
     "platform:domain-routing-check": "node tests/platform-domain-routing-control-static.mjs",
     "booking:camp-public-finalization-check": "node tests/camp-public-booking-finalization-static.mjs",
-    "hotel-marketplace:branding-check": "node tests/hotel-marketplace-branding-static.mjs"
+    "hotel-marketplace:branding-check": "node tests/hotel-marketplace-branding-static.mjs",
+    "itinerary:check": "node tests/property-itinerary-flow-static.mjs",
+    "itinerary:lifecycle-check": "node tests/property-itinerary-lifecycle-static.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",

@@ -1,0 +1,15 @@
+import fs from 'node:fs';import assert from 'node:assert/strict';
+const route=fs.readFileSync('app/api/public/hospitality/itineraries/route.js','utf8');
+const migration=fs.readFileSync('supabase/migrations/20261206095000_itinerary_booking_lifecycle.sql','utf8');
+const status=fs.readFileSync('app/api/public/hospitality/itineraries/status/route.js','utf8');
+for(const token of ['itinerary_booking_code','price_breakdown','payment_intent_id','confirmed_at','anaira_sync_itinerary_payment_state'])assert.ok(migration.includes(token),`migration missing ${token}`);
+for(const token of ['reservation_code','guest_phone','itinerary_booking_code','quoted_at','price_breakdown'])assert.ok(route.includes(token),`route missing ${token}`);
+assert.ok(status.includes('itinerary_booking_code')&&status.includes('guest_phone'));
+assert.match(route,/reservation\.reservation_code\|\|''\)\.trim\(\)\.toLowerCase\(\)!==bookingCode\.toLowerCase\(\)/,'reservation ID and booking code must match the same reservation');
+assert.match(route,/replace\(\/\\D\/g,''\)/,'stored guest phone must be normalized before comparison');
+assert.match(route,/\['pending','quoted','approved','payment_pending'\]/,'duplicate prevention must cover all active lifecycle states');
+assert.match(route,/error\?\.code==='23505'/,'concurrent active-request unique conflicts must return the existing request');
+assert.match(status,/\.eq\('booking_code',bookingCode\)/,'status lookup must be bounded by booking code');
+assert.match(status,/replace\(\/\\D\/g,''\)/,'status lookup must compare normalized phone digits');
+assert.ok(fs.existsSync('supabase/migrations/20261206082551_itinerary_customer_workflow_hardening.sql'),'live hardening migration must be synchronized into source');
+console.log('Itinerary lifecycle static checks: PASS');
