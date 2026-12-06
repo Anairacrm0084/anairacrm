@@ -6,8 +6,8 @@ export default function ExperienceBookingPage() {
     <Suspense
       fallback={
         <main className="min-h-screen bg-[#f4f7f4] px-4 py-8 text-slate-900">
-          <div className="mx-auto max-w-4xl rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-600">
-            Loading experience booking…
+          <div className="mx-auto max-w-4xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            Loading your experience bookings...
           </div>
         </main>
       }
