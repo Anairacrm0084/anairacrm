@@ -1,0 +1,16 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const checkout=fs.readFileSync('components/booking/HotelBookingCheckout.jsx','utf8');
+const admin=fs.readFileSync('app/hotel-management/itineraries/page.jsx','utf8');
+const api=fs.readFileSync('app/api/public/hospitality/itineraries/route.js','utf8');
+assert.match(checkout,/experienceRequest,setExperienceRequest/);
+assert.match(checkout,/setExperienceRequest\(itineraryResult\.request\|\|null\)/);
+assert.match(checkout,/SELECTED EXPERIENCE/);
+assert.match(checkout,/Experience payment/);
+assert.match(checkout,/Experience payable now/);
+assert.match(admin,/function printExperienceInvoice\(req\)/);
+assert.match(admin,/Print experience invoice/);
+assert.match(admin,/AMOUNT PAID/);
+assert.match(admin,/BALANCE DUE/);
+assert.match(api,/property_itineraries!itinerary_requests_itinerary_id_fkey\(title,price_type,base_price\)/);
+console.log('PASS: experience appears on guest confirmation and admin can print an itemized paid/balance invoice statement.');

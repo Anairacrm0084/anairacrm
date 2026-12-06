@@ -34,7 +34,7 @@ export async function GET(req){
   if(error)throw error;
   let requests=[];
   if(token){
-   const {data:rows,error:requestError}=await client.from('itinerary_requests').select('*').eq('restaurant_id',restaurantId).order('created_at',{ascending:false}).limit(200);
+   const {data:rows,error:requestError}=await client.from('itinerary_requests').select('*,property_itineraries!itinerary_requests_itinerary_id_fkey(title,price_type,base_price)').eq('restaurant_id',restaurantId).order('created_at',{ascending:false}).limit(200);
    if(requestError)throw requestError;requests=rows||[];
   }
   return NextResponse.json({ok:true,itineraries:data||[],requests});
