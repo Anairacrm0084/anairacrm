@@ -1,0 +1,17 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const migration=read('supabase/migrations/20261201190000_anaira_wordpress_property_pairing.sql');
+const admin=read('app/api/super-admin/property-inquiries/route.js');
+const connect=read('app/api/public/wordpress/connect/route.js');
+const page=read('app/super-admin/property-inquiries/page.jsx');
+assert.match(migration,/anaira_wordpress_property_connections/);
+assert.match(migration,/enable row level security/i);
+assert.match(admin,/anaira_create_property/);
+assert.match(admin,/is_super_admin/);
+assert.match(admin,/randomBytes/);
+assert.match(connect,/timingSafeEqual/);
+assert.match(connect,/pairing_expires_at/);
+assert.match(connect,/connected_at/);
+assert.match(page,/Approve & Create Property/);
+console.log('WordPress property onboarding static checks: PASS');
