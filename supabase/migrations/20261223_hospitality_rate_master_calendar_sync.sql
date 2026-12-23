@@ -215,9 +215,21 @@ create trigger trg_hms_rate_plan_hospitality_sync
 after insert or update on public.hms_rate_plans
 for each row execute function public.anaira_sync_hospitality_rate_masters();
 
--- Home By (Justin): Anaira Stay/storefront master rates are the established
--- live rates. Align the parallel HMS plans to those values, preserving all
--- reservations and any calendar dates whose prices were manually overridden.
+-- Home By (Justin): the live accommodation unit base_rate values are the
+-- confirmed room-wise customer prices (Family Room 1 ₹3,500; Family Room 2
+-- ₹3,000). Align both Anaira Stay rate plans and HMS plans to those values.
+-- Updating stay plans fires the guarded sync trigger, which refreshes only
+-- calendar rows still equal to the previous master default.
+update public.anaira_stay_rate_plans sp
+   set rate = u.base_rate,
+       updated_at = now()
+  from public.anaira_stay_unit_types u
+  join public.anaira_stay_properties p on p.id = u.property_id
+ where sp.unit_type_id = u.id
+   and sp.restaurant_id = p.restaurant_id
+   and p.restaurant_id = '9756be82-0c27-40a9-bd86-586a9f805e6c'::uuid
+   and sp.rate is distinct from u.base_rate;
+
 update public.hms_room_types rt
    set base_rate = u.base_rate, updated_at = now()
   from public.anaira_stay_properties p
