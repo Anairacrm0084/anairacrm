@@ -42,6 +42,17 @@ async function sendSms(to, otp){
   const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.message||'SMS OTP delivery failed'); return {provider:'twilio',id:j.sid};
 }
 
+export async function GET(){
+ try{
+  const db=supabaseAdmin();
+  const keys=['guest_phone_otp_enabled','guest_email_otp_enabled'];
+  const {data,error}=await db.from('anaira_platform_settings').select('key,value').in('key',keys);
+  if(error)throw error;
+  const values=Object.fromEntries((data||[]).map(row=>[row.key,row.value?.value??row.value]));
+  return Response.json({ok:true,channels:{phone:values.guest_phone_otp_enabled===undefined?true:values.guest_phone_otp_enabled===true,email:values.guest_email_otp_enabled===true}});
+ }catch(e){return appError(e.message||'Unable to load guest verification settings.',500)}
+}
+
 export async function POST(req){
  try{
   await enforceRateLimit(req,{scope:'otp',limit:5,windowSeconds:60});
