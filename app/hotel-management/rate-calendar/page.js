@@ -43,6 +43,11 @@ export default function RateCalendar(){
    for(const room of visibleTypes){
     const ps=await ensureBoardPlans(room.id);
     for(const p of ps.filter(x=>BOARDS.some(b=>b[0]===x.board_type))){
+     // Initialize explicitly means apply the entered base rate to the selected
+     // plans. The database trigger safely refreshes only calendar rows that
+     // still match the previous master default, preserving manual date overrides.
+     const updated=await supabase.from('hms_rate_plans').update({rate:Number(base||0)}).eq('id',p.id).eq('restaurant_id',id).select('id,rate').single();
+     if(updated.error)throw updated.error;
      const seeded=await supabase.rpc('anaira_seed_daily_rate_calendar',{p_restaurant_id:id,p_rate_plan_id:p.id,p_from:from,p_to:to});
      if(seeded.error)throw seeded.error;
     }
