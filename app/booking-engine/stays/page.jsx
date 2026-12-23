@@ -218,14 +218,16 @@ export default function AlternativeStayEngine() {
     return matchesQuery && (reservationStatus === 'all' || String(r.status || '').toLowerCase() === reservationStatus);
   }), [reservations, reservationQuery, reservationStatus]);
   const metrics = useMemo(() => {
-    const terminalStatuses = ['cancelled', 'rejected', 'expired'];
-    const financiallyActive = reservations.filter(x => !terminalStatuses.includes(String(x.status || '').toLowerCase()));
+    const confirmedReservations = reservations.filter(x => String(x.status || '').trim().toLowerCase() === 'confirmed');
     return {
       bookings: reservations.length,
-      confirmed: reservations.filter(x => x.status === 'confirmed').length,
-      pending: reservations.filter(x => ['payment_pending', 'pending'].includes(String(x.status || '').toLowerCase())).length,
-      revenue: financiallyActive.reduce((sum, x) => sum + Number(x.total_amount || 0), 0),
-      paid: financiallyActive.reduce((sum, x) => sum + Number(x.paid_amount || 0), 0),
+      confirmed: confirmedReservations.length,
+      pending: reservations.filter(x => ['payment_pending', 'pending'].includes(String(x.status || '').trim().toLowerCase())).length,
+      // Gross booking value represents confirmed reservations only. Cancelled,
+      // rejected, expired and awaiting-payment records remain in Reservations
+      // but must never inflate confirmed booking value.
+      revenue: confirmedReservations.reduce((sum, x) => sum + Number(x.total_amount || 0), 0),
+      paid: confirmedReservations.reduce((sum, x) => sum + Number(x.paid_amount || 0), 0),
       available: inventory.reduce((sum, x) => sum + Math.max(0, Number(x.total_units || 0) - Number(x.sold_units || 0) - Number(x.held_units || 0) - Number(x.blocked_units || 0)), 0),
     };
   }, [reservations, inventory]);
