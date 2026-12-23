@@ -39,16 +39,18 @@ export async function GET(req,{params}){
     const requestedType=new URL(req.url).searchParams.get('stay_type')||'';
     if(!id || !/^[0-9a-f-]{36}$/i.test(id)) return NextResponse.json({ok:false,error:'Invalid property id.'},{status:400});
     const db=adminDb();
-    const [{data:restaurant,error:restaurantError},{data:landing,error:landingError},{data:camp,error:campError},{data:hms,error:hmsError}] = await Promise.all([
+    const [{data:restaurant,error:restaurantError},{data:landing,error:landingError},{data:camp,error:campError},{data:hms,error:hmsError},{data:paymentSettings,error:paymentSettingsError}] = await Promise.all([
       db.from('restaurants').select(PUBLIC_RESTAURANT_FIELDS).eq('id',id).eq('status','active').maybeSingle(),
       db.from('anaira_business_landing_pages').select('business_id,slug,published,business_type').eq('business_id',id).eq('published',true).maybeSingle(),
       db.from('camp_properties').select('restaurant_id,name,short_name,description,destination,address,city,state,country,logo_url,cover_image_url,gallery,check_in_time,check_out_time,cancellation_policy,child_policy,pet_policy,active,marketplace_visible').eq('restaurant_id',id).eq('active',true).eq('marketplace_visible',true).maybeSingle(),
-      db.from('hms_settings').select('hotel_name,short_name,description,phone,whatsapp,email,website,address,city,state,country,star_rating,logo_url,cover_image_url,gallery,check_in_time,check_out_time,cancellation_policy,child_policy,pet_policy,hospitality_type,hospitality_types,marketplace_background_image_url,marketplace_background_video_url,marketplace_background_media_type,marketplace_background_overlay').eq('restaurant_id',id).maybeSingle()
+      db.from('hms_settings').select('hotel_name,short_name,description,phone,whatsapp,email,website,address,city,state,country,star_rating,logo_url,cover_image_url,gallery,check_in_time,check_out_time,cancellation_policy,child_policy,pet_policy,hospitality_type,hospitality_types,marketplace_background_image_url,marketplace_background_video_url,marketplace_background_media_type,marketplace_background_overlay').eq('restaurant_id',id).maybeSingle(),
+      db.from('booking_engine_settings').select('pay_at_hotel_enabled,bank_transfer_enabled,qr_upi_enabled,bank_name,bank_account_name,bank_account_number,bank_ifsc,bank_branch,bank_upi_id,payment_qr_url,whatsapp_booking_enabled,whatsapp_number').eq('restaurant_id',id).maybeSingle()
     ]);
     if(restaurantError) throw restaurantError;
     if(landingError) throw landingError;
     if(campError && campError.code!=='PGRST116') throw campError;
     if(hmsError && hmsError.code!=='PGRST116') throw hmsError;
+    if(paymentSettingsError && paymentSettingsError.code!=='PGRST116') throw paymentSettingsError;
     if(!restaurant) return NextResponse.json({ok:false,error:'Property not found.'},{status:404});
 
     const types=Array.isArray(restaurant.hospitality_types)&&restaurant.hospitality_types.length
@@ -292,7 +294,7 @@ export async function GET(req,{params}){
       marketplace_background_media_type:hms?.marketplace_background_media_type||'image',
       marketplace_background_overlay:hms?.marketplace_background_overlay??0.45
     };
-    return NextResponse.json({ok:true,property,stayProperty,membership:membership?{store_id:membership.store_id,listing_override:override,catalog_source:membership.catalog_source}:null,public_store_config:safeStoreConfig,property_store_settings:publishedDirectStore||publishedMarketplaceStore?storeSettings:null,platformStore,hms:hms||{},camp:camp||null,landing:landing||null,catalog:publicCatalog},{headers:{'Cache-Control':'no-store, max-age=0'}});
+    return NextResponse.json({ok:true,property,payment_settings:paymentSettings||{},stayProperty,membership:membership?{store_id:membership.store_id,listing_override:override,catalog_source:membership.catalog_source}:null,public_store_config:safeStoreConfig,property_store_settings:publishedDirectStore||publishedMarketplaceStore?storeSettings:null,platformStore,hms:hms||{},camp:camp||null,landing:landing||null,catalog:publicCatalog},{headers:{'Cache-Control':'no-store, max-age=0'}});
   }catch(error){
     return NextResponse.json({ok:false,error:error?.message||'Unable to load public property.'},{status:500});
   }

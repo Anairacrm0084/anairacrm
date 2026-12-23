@@ -84,7 +84,7 @@ function HotelBookingCheckout({ routeBase = '/property' }){
     }));
     setStayType('camp');
     setBookingMode('hms');
-    setHotel({id:r.id,...payload.property,camp:payload.camp||null,hospitality_type:'camp',hospitality_types:['camp'],engine:{},currency:'INR'});
+    setHotel({id:r.id,...payload.property,camp:payload.camp||null,hospitality_type:'camp',hospitality_types:['camp'],engine:payload.payment_settings||{},currency:'INR'});
     setRoom(normalizedRoom);setRates(normalizedRates);
     setRate(normalizedRates.find(x=>String(x.id)===String(finalRate.id))||normalizedRates[0]);
     setLoading(false);
@@ -128,8 +128,9 @@ function HotelBookingCheckout({ routeBase = '/property' }){
     setBookingMode('canonical_stay');
     setHotel({id:r.id,stay_property_id:stayProperty.id,...payload.property,
       hotel_name:stayProperty.name||payload.property?.hotel_name||r.name,
+      engine:payload.payment_settings||{},
       hospitality_type:activeStayType,hospitality_types:[activeStayType],
-      engine:{},currency:'INR'});
+      engine:payload.payment_settings||{},currency:'INR'});
     setRoom(normalizedRoom);setRates(normalizedRates);setRate(normalizedRates.find(x=>String(x.id)===String(finalRate.id))||normalizedRates[0]);
     setLoading(false);
     const {data:ax}=await supabase.from('booking_addons').select('id,name,description,price,addon_type,active').eq('restaurant_id',r.id).eq('active',true).order('name');
