@@ -29,7 +29,7 @@ declare
 begin
   -- Prevent recursive writes when this function mirrors a value to another
   -- master table. The outermost update remains the source of truth.
-  if pg_trigger_depth() > 1 then
+  if pg_trigger_depth() > 2 then
     return new;
   end if;
 
