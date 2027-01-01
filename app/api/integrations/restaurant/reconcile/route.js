@@ -74,7 +74,7 @@ export async function POST(req) {
     if (runError) throw runError
     runId = run.id
 
-    const bridgeUrl = `${String(connection.restaurant_api_base_url).replace(/\\/+$/, "")}/api/integrations/anaira-crm/bridge`
+    const bridgeUrl = `${String(connection.restaurant_api_base_url).replace(/\/+$/, "")}/api/integrations/anaira-crm/bridge`
     const response = await fetch(bridgeUrl, {
       headers: { "x-anaira-restaurant-key": open(connection.restaurant_api_key) },
       cache: "no-store",
