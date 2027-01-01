@@ -174,7 +174,7 @@ export async function POST(req) {
         .eq("id", runId).eq("tenant_id", tenantId)
     }
     return NextResponse.json({ ok: false, error: message }, {
-      status: /integration key|tenant access/i.test(message) ? 401 : 400,
+      status: /tenant access/i.test(message) ? 403 : /integration key/i.test(message) ? 401 : 400,
     })
   }
 }
