@@ -7,7 +7,7 @@ for(const t of ['anaira_integration_event_contracts','anaira_integration_health_
 const health=fs.readFileSync(path.join(root,'app/api/integrations/restaurant/health/route.js'),'utf8');
 for(const t of ['x-anaira-crm-key','connectionForRequest','anaira_restaurant_connections','/api/integrations/anaira-crm/bridge']) if(!health.includes(t)) throw new Error('health route missing '+t);
 const reconcile=fs.readFileSync(path.join(root,'app/api/integrations/restaurant/reconcile/route.js'),'utf8');
-for(const t of ['x-anaira-crm-key','connectionForRequest','customer_360','crm_restaurant_visits','crm_customers','missing_in_crm','missing_in_restaurant_saas']) if(!reconcile.includes(t)) throw new Error('reconciliation route missing '+t);
+for(const t of ['x-anaira-crm-key','connectionForRequest','customer_360','crm_restaurant_visits','crm_customers','customer_sync_enabled','missing_in_crm','missing_in_restaurant_saas']) if(!reconcile.includes(t)) throw new Error('reconciliation route missing '+t);
 const event=fs.readFileSync(path.join(root,'app/api/integrations/restaurant/events/route.js'),'utf8');
 for(const t of ['event_id','idempotency_key','payload_version','anaira_integration_event_contracts','processed']) if(!event.includes(t)) throw new Error(`event handler missing ${t}`);
 const retry=fs.readFileSync(path.join(root,'app/api/integrations/restaurant/retry/route.js'),'utf8');
