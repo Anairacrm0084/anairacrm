@@ -4,6 +4,10 @@ const files=['supabase/migrations/20260928_phase_p6_integration_hub_e2e.sql','ap
 for(const f of files) req(f);
 const sql=fs.readFileSync(path.join(root,files[0]),'utf8');
 for(const t of ['anaira_integration_event_contracts','anaira_integration_health_checks','idempotency_key','dead_letter','tenant_id','row level security']) if(!sql.toLowerCase().includes(t.toLowerCase())) throw new Error(`missing token ${t}`);
+const health=fs.readFileSync(path.join(root,'app/api/integrations/restaurant/health/route.js'),'utf8');
+for(const t of ['x-anaira-crm-key','connectionForRequest','anaira_restaurant_connections','/api/integrations/anaira-crm/bridge']) if(!health.includes(t)) throw new Error('health route missing '+t);
+const reconcile=fs.readFileSync(path.join(root,'app/api/integrations/restaurant/reconcile/route.js'),'utf8');
+for(const t of ['x-anaira-crm-key','connectionForRequest','customer_360','crm_restaurant_visits','crm_customers','customer_sync_enabled','missing_in_crm','missing_in_restaurant_saas']) if(!reconcile.includes(t)) throw new Error('reconciliation route missing '+t);
 const event=fs.readFileSync(path.join(root,'app/api/integrations/restaurant/events/route.js'),'utf8');
 for(const t of ['event_id','idempotency_key','payload_version','anaira_integration_event_contracts','processed']) if(!event.includes(t)) throw new Error(`event handler missing ${t}`);
 const retry=fs.readFileSync(path.join(root,'app/api/integrations/restaurant/retry/route.js'),'utf8');
