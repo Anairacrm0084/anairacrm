@@ -94,6 +94,6 @@ export async function GET(req) {
       status: "failed",
       latency_ms: Date.now() - started,
       error: error?.message || "Restaurant integration health check failed",
-    }, { status: /integration key|tenant access/i.test(String(error?.message || "")) ? 401 : 400 })
+    }, { status: /tenant access/i.test(String(error?.message || "")) ? 403 : /integration key/i.test(String(error?.message || "")) ? 401 : 400 })
   }
 }
