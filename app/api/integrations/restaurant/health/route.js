@@ -55,7 +55,7 @@ export async function GET(req) {
     let remote = { reachable: false }
     try {
       const response = await fetch(
-        `${String(connection.restaurant_api_base_url).replace(/\\/+$/, "")}/api/integrations/anaira-crm/bridge`,
+        `${String(connection.restaurant_api_base_url).replace(/\/+$/, "")}/api/integrations/anaira-crm/bridge`,
         {
           headers: { "x-anaira-restaurant-key": open(connection.restaurant_api_key) },
           cache: "no-store",
