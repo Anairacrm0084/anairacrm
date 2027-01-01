@@ -84,6 +84,7 @@ export async function POST(req) {
     if (!response.ok || !remote.ok) throw new Error(remote.error || `Restaurant SaaS bridge HTTP ${response.status}`)
 
     const snapshot = remote.data || {}
+    if (snapshot.customer_sync_enabled === false) throw new Error("Customer 360 sync is disabled in Restaurant SaaS integration settings")
     const sourceCustomers = Array.isArray(snapshot.customers) ? snapshot.customers : []
     const { data: visits, error: visitsError } = await s.from("crm_restaurant_visits")
       .select("customer_id")
